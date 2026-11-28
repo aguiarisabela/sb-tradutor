@@ -94,12 +94,16 @@ const ACOES_QUE_ESCREVEM = new Set(["gravar"]);
 
 async function ponte(acao, dados = {}) {
   for (let tentativa = 1; tentativa <= 10; tentativa++) {
+    const inicioChamada = Date.now();
     try {
       const r = await fetch(PONTE_URL, {
         method: "POST",
         headers: { "Content-Type": "text/plain" },
         body: JSON.stringify({ token: PONTE_TOKEN, acao, adm: ADM, ...dados }),
-        redirect: "follow"
+        redirect: "follow",
+        // O Apps Script responde em segundos; às vezes a resposta se perde no caminho e a conexão
+        // fica pendurada. Leitura e conferência desistem em 2 min e tentam de novo; a gravação espera mais.
+        signal: AbortSignal.timeout(ACOES_QUE_ESCREVEM.has(acao) ? 290000 : 120000)
       });
 
       const texto = await r.text();
@@ -122,7 +126,10 @@ async function ponte(acao, dados = {}) {
       if (ACOES_QUE_ESCREVEM.has(acao)) {
         throw erro("INCERTO", "a ponte falhou durante a gravação (" + e.message + "). O trecho pode já estar no Doc.");
       }
-      log("Falha na ponte (" + e.message + "). Nova tentativa.");
+      const causa = e.cause ? " — " + (e.cause.code || e.cause.name || "") + " " + (e.cause.message || "") : "";
+      log("Falha na ponte em \"" + acao + "\" depois de " + Math.round((Date.now() - inicioChamada) / 1000) + " s (" + e.message + causa.trimEnd() + "). Nova tentativa.");
+      await esperar(15000); // falha de rede: tenta logo
+      continue;
     }
     await esperar(60000);
   }
