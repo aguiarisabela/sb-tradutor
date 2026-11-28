@@ -873,8 +873,21 @@ async function main() {
         continue;
       }
 
-      // Gravação sem confirmação: pausa o livro em vez de traduzir e gravar de novo.
+      // Gravação sem confirmação: confere na fila se o trecho foi gravado (a fila avança quando a gravação termina).
+      // Gravou: segue normalmente. Não avançou: pausa o livro em vez de traduzir e gravar de novo.
       if (e.tipo === "INCERTO") {
+        await esperar(30000);
+        const depois = await ponte("proximo").catch(() => null);
+        const livroAtual = String(item.rotulo || "").split(" · ")[0];
+        const avancou = !!depois && (depois.concluido === livroAtual ||
+          (depois.originalId === item.originalId && !!depois.pos && JSON.stringify(depois.pos) !== JSON.stringify(item.pos)));
+        if (avancou) {
+          log("A resposta da gravação se perdeu no caminho, mas a fila avançou: o trecho foi gravado. Seguindo.");
+          const livro = somarCusto(item, gastoUS - custoAntes);
+          log("Custo do trecho: US$ " + (gastoUS - custoAntes).toFixed(4) + " · total do livro até agora: US$ " + livro.usd.toFixed(4));
+          trechos++;
+          continue;
+        }
         const msg = "Gravação incerta em " + item.rotulo + ": " + e.message + " Confira o fim do Doc antes de retomar.";
         log("LIVRO PAUSADO: " + msg);
         await ponte("pausar", { originalId: item.originalId, mensagem: msg }).catch(() => {});
