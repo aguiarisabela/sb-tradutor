@@ -311,7 +311,12 @@ const REGRAS = [
   // Parágrafo bem mais curto que o original: frase, gesto ou reação cortados
   // ("Her eyes snapped up from the plate." sumiu antes da fala).
   { nome: "trecho cortado", soCorrecao: true, critica: true,
-    teste: (pt, en) => contarPalavras(en) >= 10 && contarPalavras(pt) < 0.65 * contarPalavras(en),
+    teste: (pt, en) => {
+      // Frase curta encurta naturalmente ("I'm going to get your feet cleaned up now. Is that okay?" →
+      // "Vou limpar seus pés agora. Tudo bem?"): só acusa quando falta um pedaço de verdade (7+ palavras).
+      const e = contarPalavras(en), p = contarPalavras(pt);
+      return e >= 15 && p < 0.65 * e && e - p >= 7;
+    },
     instrucao: "A tradução ficou bem menor que o original: falta frase, gesto, reação ou detalhe. Confira frase por frase com o inglês e traduza o que faltou, no lugar certo, sem resumir." },
 
   // Fala de verdade no original: parágrafo que abre com aspas, ou aspas fechando depois de , ? ! …
