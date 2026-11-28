@@ -711,10 +711,20 @@ async function traduzirTrecho(item) {
     }
   }
 
-  if (criticas(violacoes).length) {
-    throw erro("FALTA", "Conteúdo perdido em " + criticas(violacoes).map(v => "§" + v.num + " (" + v.criticas.join(", ") + ")").join("; ") +
-      " depois de todas as correções. Nada foi gravado.");
+  // Mostra o original e a tradução do parágrafo que travou, para conferir no log.
+  const mostrar = v => "\n   EN §" + v.num + ": " + regras.textoEN(item.en, v.num) +
+    "\n   PT §" + v.num + ": " + blocos.filter(b => b.num === v.num).map(b => b.texto).join(" / ");
+
+  // Fala perdida é certeira: o trecho não é gravado (refaz o trecho inteiro e, depois, pausa o livro).
+  const falas = criticas(violacoes).filter(v => v.criticas.includes("fala perdida"));
+  if (falas.length) {
+    throw erro("FALTA", "Fala perdida em " + falas.map(v => "§" + v.num).join(", ") +
+      " depois de todas as correções. Nada foi gravado." + falas.map(mostrar).join(""));
   }
+
+  // "Trecho cortado" é medido pelo tamanho e pode ser alarme falso (texto que encurta naturalmente).
+  // Depois de duas traduções do zero, grava e avisa no log com o original ao lado, para conferir à mão.
+  criticas(violacoes).forEach(v => log("⚠️ CONFERIR À MÃO: §" + v.num + " ficou bem mais curto que o original mesmo traduzido do zero." + mostrar(v)));
 
   // Títulos: o nível do original vale sempre; sem nível no original, vale o que a IA reconheceu.
   blocos = regras.ajustarTitulos(blocos, item.en);
