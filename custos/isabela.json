@@ -8,8 +8,9 @@
   },
   "1jnXPLIK81EUAJ3_TxVM548_22xa8NJc1QhyP6InV0jc": {
     "nome": "Silver Secrets (Tilly H. Colson)",
-    "usd": 0.26677082999999996,
-    "trechos": 31,
-    "modelo": "openai/gpt-6-luna"
+    "usd": 0.45928546000000003,
+    "trechos": 50,
+    "modelo": "openai/gpt-6-luna",
+    "concluido": "2026-11-28"
   }
 }
