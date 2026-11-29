@@ -32,8 +32,16 @@ const palavra = (lista, flags = "iu") => new RegExp("(?<!\\p{L})(" + lista + ")(
 /* O parágrafo em inglês tem fala (e não só aspas de ênfase)? */
 const temFala = en => /^\s*\*{0,3}["“]/.test(en) || /[.,?!…\u2014\-]\*{0,3}["”]/.test(en);
 
-/** Quantas falas (trechos entre aspas) o parágrafo do inglês tem. */
-const falasEN = en => (String(en).match(/[“"][^“”"]*\p{L}[^“”"]*[”"]/gu) || []).length;
+/** Quantas falas de verdade o parágrafo do inglês tem.
+ *  Conta o trecho entre aspas que abre o parágrafo ou que fecha com pontuação ("Hi," / "Go."),
+ *  como em temFala. Aspas de ênfase, apelido ou placa (her “mom’s intuition”) não contam. */
+const falasEN = en => {
+  const t = String(en);
+  return (t.match(/[“"][^“”"]*\p{L}[^“”"]*[”"]/gu) || []).filter(q => {
+    const dentro = q.slice(1, -1).replace(/\*+$/, "").trim();
+    return /^\s*\*{0,3}$/.test(t.slice(0, t.indexOf(q))) || /[.,?!…—\-]$/.test(dentro);
+  }).length;
+};
 
 /** Quantas falas (trechos depois de travessão) a tradução tem. */
 function falasPT(pt) {
