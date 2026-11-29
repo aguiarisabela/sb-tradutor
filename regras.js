@@ -64,9 +64,17 @@ const falasEN = en => {
   const t = String(en);
   return (t.match(/[“"][^“”"]*\p{L}[^“”"]*[”"]/gu) || []).filter(q => {
     const dentro = q.slice(1, -1).replace(/\*+$/, "").trim();
-    return /^\s*\*{0,3}$/.test(t.slice(0, t.indexOf(q))) || /[.,?!…—\-]$/.test(dentro);
+    if (/^\s*\*{0,3}$/.test(t.slice(0, t.indexOf(q)))) return true;      // abre o parágrafo: fala
+    // No meio da frase, só é fala se começa com maiúscula e fecha com pontuação ("Go home.").
+    // Expressão citada começa com minúscula, mesmo com ponto dentro: careful not to “run my mouth.”
+    return /^[\s*…—-]*\p{Lu}/u.test(dentro) && /[.,?!…—\-]$/.test(dentro);
   }).length;
 };
+
+/** Fala perdida sem dúvida: faltam 2 ou mais falas, ou o português ficou bem mais curto.
+ *  Faltar 1 fala com o tamanho normal costuma ser aspas de expressão: grava e pede conferência. */
+const falaPerdidaCerta = (pt, en) =>
+  falasEN(en) - falasPT(pt) >= 2 || contarPalavras(pt) < 0.75 * contarPalavras(en);
 
 /** Quantas falas (trechos depois de travessão) a tradução tem. */
 function falasPT(pt) {
@@ -628,4 +636,4 @@ function conferirInstrucoes(instrucoes, pedido) {
 }
 
 
-module.exports = { REFINO, instrucoesDoEstilo, dicasDoTrecho, autocorrigir, checarRegras, lembreteFinal, conferirInstrucoes, textoEN, ajustarTitulos };
+module.exports = { falaPerdidaCerta, REFINO, instrucoesDoEstilo, dicasDoTrecho, autocorrigir, checarRegras, lembreteFinal, conferirInstrucoes, textoEN, ajustarTitulos };

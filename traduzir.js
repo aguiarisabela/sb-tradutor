@@ -755,7 +755,14 @@ async function traduzirTrecho(item) {
     "\n   PT §" + v.num + ": " + blocos.filter(b => b.num === v.num).map(b => b.texto).join(" / ");
 
   // Fala perdida é certeira: o trecho não é gravado (refaz o trecho inteiro e, depois, pausa o livro).
-  const falas = criticas(violacoes).filter(v => v.criticas.includes("fala perdida"));
+  const textoPT = num => blocos.filter(b => b.num === num).map(b => b.texto).join("\n");
+  const todasFalas = criticas(violacoes).filter(v => v.criticas.includes("fala perdida"));
+  // Só pausa quando a perda é certa. Na dúvida (1 fala a menos, tamanho normal), grava e avisa:
+  // pausar o livro por alarme falso para a fila inteira.
+  const falas = todasFalas.filter(v => regras.falaPerdidaCerta(textoPT(v.num), regras.textoEN(item.en, v.num)));
+  todasFalas.filter(v => !falas.includes(v)).forEach(v =>
+    log("⚠️ CONFERIR À MÃO: §" + v.num + " pode ter perdido uma fala (ou eram só aspas de expressão). Gravado." + mostrar(v)));
+  violacoes = violacoes.filter(v => !todasFalas.includes(v) || falas.includes(v));
   if (falas.length) {
     // Já foi traduzido do zero 2 vezes: refazer o trecho inteiro só gasta crédito. Pausa direto.
     throw Object.assign(erro("FALTA", "Fala perdida em " + falas.map(v => "§" + v.num).join(", ") +
