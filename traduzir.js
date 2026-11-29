@@ -635,17 +635,29 @@ async function traduzirTrecho(item) {
     const r = await chamarIA(item.config, item.instrucoes, item.pedido +
       "\n\n=== SUA VERSÃO ATUAL (mesma numeração do original acima) ===\n" + versao(blocos) +
       "\n\n" + regras.REFINO + estilo, sessao);
-    const motivos = [];
-    const texto = r.texto.replace(/^\s*CENA:.*$/gim, "")
-      .replace(/^\s*MOTIVO:\s*(.+)$/gm, (_, m) => { motivos.push(m.trim()); return ""; })
-      .replace(/^\[\d+\]\s*EN:.*$/gm, "").replace(/^(\[\d+\])\s*PT:\s*/gm, "$1 ");
-    const corrigidos = regras.autocorrigir(lerResposta(texto, item.en));
+    // Só entra parágrafo com MOTIVO: sem motivo, a IA está retraduzindo e não revisando
+    // (já reescreveu um trecho inteiro sem justificar nada). O resto fica como estava.
+    const motivos = new Map();
+    let atual = null;
+    const texto = r.texto.split(/\r?\n/).filter(linha => {
+      const l = linha.trim();
+      if (/^CENA:/i.test(l)) return false;
+      const num = l.match(/^\[(\d+)\]/);
+      if (num) atual = Number(num[1]);
+      const m = l.match(/^MOTIVO:\s*(.+)$/i);
+      if (m) { if (atual) motivos.set(atual, m[1].trim()); return false; }
+      return true;
+    }).join("\n").replace(/^\[\d+\]\s*EN:.*$/gm, "").replace(/^(\[\d+\])\s*PT:\s*/gm, "$1 ");
+    const todos = regras.autocorrigir(lerResposta(texto, item.en));
+    const corrigidos = todos.filter(b => motivos.has(b.num));
+    const semMotivo = [...new Set(todos.filter(b => !motivos.has(b.num)).map(b => b.num))];
+    if (semMotivo.length) log("Refino: " + semMotivo.length + " parágrafo(s) reescrito(s) sem MOTIVO, descartado(s).");
 
     refinado = !r.cortado;
     if (corrigidos.length && !r.cortado) {
       const nums = [...new Set(corrigidos.map(b => b.num))];
       log("Refino (com 3C e revisão de fidelidade): reescreveu §" + nums.join(", §") + "." +
-        motivos.map((m, i) => "\n   §" + (nums[i] || "?") + ": " + m).join(""));
+        nums.map(k => "\n   §" + k + ": " + motivos.get(k)).join(""));
       await aceitarSeMelhor(trocar(blocos, corrigidos), "Refino");
     } else {
       log(r.cortado ? "Refino descartado (resposta cortada)." : "Refino: nada a mudar.");
