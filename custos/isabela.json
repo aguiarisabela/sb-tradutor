@@ -26,5 +26,11 @@
     "trechos": 52,
     "modelo": "openai/gpt-6-luna",
     "concluido": "2026-11-29"
+  },
+  "1ZfyD523Pt43uupt6ARuGPPLIetldycuduprmL5N-2Ko": {
+    "nome": "The Highlight (Alyssa Wild)",
+    "usd": 0.22930510000000007,
+    "trechos": 22,
+    "modelo": "openai/gpt-6-luna"
   }
 }
