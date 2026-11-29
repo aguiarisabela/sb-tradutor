@@ -19,5 +19,12 @@
     "trechos": 46,
     "modelo": "openai/gpt-6-luna",
     "concluido": "2026-11-29"
+  },
+  "1OeOYv907KqonTQxAVV73aD4zFfBcmY6Sj-xZ85w4Cww": {
+    "nome": "Unguarded (Ariel Hendrix)",
+    "usd": 0.5260198649999996,
+    "trechos": 52,
+    "modelo": "openai/gpt-6-luna",
+    "concluido": "2026-11-29"
   }
 }
