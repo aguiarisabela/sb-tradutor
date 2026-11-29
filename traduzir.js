@@ -876,11 +876,17 @@ async function main() {
       // Gravação sem confirmação: confere na fila se o trecho foi gravado (a fila avança quando a gravação termina).
       // Gravou: segue normalmente. Não avançou: pausa o livro em vez de traduzir e gravar de novo.
       if (e.tipo === "INCERTO") {
-        await esperar(30000);
-        const depois = await ponte("proximo").catch(() => null);
+        // O Apps Script continua gravando mesmo depois que a conexão cai (até 6 min no total),
+        // então confere a fila várias vezes antes de concluir que não gravou.
         const livroAtual = String(item.rotulo || "").split(" · ")[0];
-        const avancou = !!depois && (depois.concluido === livroAtual ||
-          (depois.originalId === item.originalId && !!depois.pos && JSON.stringify(depois.pos) !== JSON.stringify(item.pos)));
+        let avancou = false;
+        for (let volta = 1; volta <= 8 && !avancou; volta++) {
+          await esperar(45000);
+          const depois = await ponte("proximo").catch(() => null);
+          avancou = !!depois && (depois.concluido === livroAtual ||
+            (depois.originalId === item.originalId && !!depois.pos && JSON.stringify(depois.pos) !== JSON.stringify(item.pos)));
+          if (!avancou) log("Conferindo se a gravação terminou (" + volta + "/8)…");
+        }
         if (avancou) {
           log("A resposta da gravação se perdeu no caminho, mas a fila avançou: o trecho foi gravado. Seguindo.");
           const livro = somarCusto(item, gastoUS - custoAntes);
