@@ -633,12 +633,25 @@ async function traduzirTrecho(item) {
     const estilo = c.alertasEstilo
       ? "\n\nPENDÊNCIAS DE ESTILO (3C) — resolva também, nos parágrafos indicados:\n" + c.textoEstilo
       : "";
-    const r = await chamarIA(item.config, item.instrucoes, regras.REFINO + estilo + "\n\n" + pares.join("\n\n"), sessao);
-    const corrigidos = regras.autocorrigir(lerResposta(r.texto.replace(/^\[\d+\]\s*EN:.*$/gm, "").replace(/^(\[\d+\])\s*PT:\s*/gm, "$1 "), item.en));
+    // Refino + revisão de fidelidade na MESMA chamada (o inglês e o português já vão juntos aqui;
+    // uma chamada separada reenviaria tudo e custaria bem mais).
+    // Na config do livro: "modeloRevisao" usa outro modelo só nesta etapa; "esforcoRevisao" ("low", "medium")
+    // controla quanto a IA pensa aqui (padrão: o mesmo esforço da tradução).
+    const config = { ...item.config,
+      modelo: item.config.modeloRevisao || item.config.modelo,
+      esforco: item.config.esforcoRevisao || item.config.esforco };
+    const r = await chamarIA(config, item.instrucoes, regras.REFINO + estilo + "\n\n" + pares.join("\n\n"),
+      item.config.modeloRevisao ? sessao + "-rev" : sessao); // mesmo modelo: mesma sessão, aproveita o cache da skill
+    const motivos = [];
+    const texto = r.texto.replace(/^\s*MOTIVO:\s*(.+)$/gm, (_, m) => { motivos.push(m.trim()); return ""; })
+      .replace(/^\[\d+\]\s*EN:.*$/gm, "").replace(/^(\[\d+\])\s*PT:\s*/gm, "$1 ");
+    const corrigidos = regras.autocorrigir(lerResposta(texto, item.en));
 
     refinado = !r.cortado;
     if (corrigidos.length && !r.cortado) {
-      log("Refino (com 3C): reescreveu §" + [...new Set(corrigidos.map(b => b.num))].join(", §") + ".");
+      const nums = [...new Set(corrigidos.map(b => b.num))];
+      log("Refino (com 3C e revisão de fidelidade): reescreveu §" + nums.join(", §") + "." +
+        motivos.map((m, i) => "\n   §" + (nums[i] || "?") + ": " + m).join(""));
       await aceitarSeMelhor(trocar(blocos, corrigidos), "Refino");
     } else {
       log(r.cortado ? "Refino descartado (resposta cortada)." : "Refino: nada a mudar.");
