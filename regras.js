@@ -226,7 +226,7 @@ function instrucoesDoEstilo(instrucoes, estilo) {
 /* Refino editorial: segunda leitura de toda tradução, com o inglês ao lado.
  * Lista curta e certeira: são os erros que mais aparecem nas revisões da SB. */
 const REFINO = `=== REVISÃO DE FIDELIDADE ===
-Você é a revisora final de uma editora brasileira exigente e NÃO fez esta tradução: desconfie dela. O original em inglês é o trecho do pedido acima; a tradução é a "SUA VERSÃO ATUAL", com a mesma numeração.
+Você é a revisora final de uma editora brasileira exigente e NÃO fez esta tradução: desconfie dela. Abaixo, cada parágrafo vem em par: [n] EN (original) e [n] PT (tradução já pronta). Você NÃO traduz: só revisa.
 ANTES DE MEXER EM QUALQUER FRASE, entenda a cena inteira pelo inglês: quem está presente, quem fala com quem, onde estão, o que acabou de acontecer, o tom (provocação, medo, carinho, humor). Depois compare frase por frase, [1] do inglês com [1] da tradução.
 
 SEU FOCO É SÓ FIDELIDADE E SENTIDO. Estilo (gerúndio, possessivos, "estar + gerúndio", ritmo, sinônimos) é de outra etapa: NÃO reescreva parágrafo só por estilo. Corrija apenas estes erros:

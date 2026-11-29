@@ -626,16 +626,17 @@ async function traduzirTrecho(item) {
   // levando as pendências de estilo da 3C. Volta só o que mudou.
   if (!c.grave) {
     // Refino + revisão de fidelidade na MESMA chamada, em todo livro.
-    // A mensagem começa igual à da tradução (skill + pedido com o inglês): essa parte sai do
-    // cache, com desconto, e não é cobrada de novo a preço cheio. Depois vem só a versão em português.
-    // "medium" só aqui, e só para fidelidade: o estilo saiu do refino (vai para a 3C, em "low"),
-    // então a IA pensa mais mas reescreve poucos parágrafos, e a resposta fica curta.
+    // Pares EN/PT lado a lado, com a instrução de revisão primeiro. (Começar pelo pedido da tradução,
+    // para aproveitar cache, fazia a IA retraduzir o trecho inteiro, e o cache nem pegava.)
+    const pares = [];
+    for (let k = 1; k <= n; k++) {
+      pares.push("[" + k + "] EN: " + regras.textoEN(item.en, k) + "\n[" + k + "] PT: " +
+        blocos.filter(b => b.num === k).map(b => (b.nivel ? "#".repeat(b.nivel) + " " : "") + b.texto).join("\n"));
+    }
+    // "medium" só aqui, e só para fidelidade: o estilo saiu do refino (vai para a 3C, em "low").
     const config = { ...item.config, esforco: "medium" };
-    const r = await chamarIA(config, item.instrucoes, item.pedido +
-      "\n\n=== SUA VERSÃO ATUAL (mesma numeração do original acima) ===\n" + versao(blocos) +
-      "\n\n" + regras.REFINO, sessao);
-    // Só entra parágrafo com MOTIVO: sem motivo, a IA está retraduzindo e não revisando
-    // (já reescreveu um trecho inteiro sem justificar nada). O resto fica como estava.
+    const r = await chamarIA(config, item.instrucoes, regras.REFINO + "\n\n" + pares.join("\n\n") +
+      "\n\n=== LEMBRE ===\nVocê está REVISANDO, não traduzindo: a tradução já está pronta. Primeira linha CENA:; depois só os parágrafos com erro real, cada um seguido de MOTIVO:. Sem erro: NENHUM.", sessao);
     const motivos = new Map();
     let atual = null;
     const texto = r.texto.split(/\r?\n/).filter(linha => {
