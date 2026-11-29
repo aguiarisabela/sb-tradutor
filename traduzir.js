@@ -637,8 +637,13 @@ async function traduzirTrecho(item) {
       ? "\n\n=== PONTOS DA CHECAGEM MECÂNICA (3B) ===\nConfira cada um com o inglês. Se for corte, acréscimo ou erro real, corrija (com MOTIVO). " +
         "Se, conferido, estiver certo, não mexa.\n" + c.textoConferencia
       : "";
-    const r = await chamarIA(config, item.instrucoes, regras.REFINO + alertas3B + "\n\n" + pares.join("\n\n") +
-      "\n\n=== LEMBRE ===\nVocê está REVISANDO, não traduzindo: a tradução já está pronta. Primeira linha CENA:; depois só os parágrafos com erro real, cada um seguido de MOTIVO:. Sem erro: NENHUM.", sessao);
+    // Pendências de estilo (3C) na mesma chamada: a 3C separada lia o trecho inteiro de novo.
+    const estilo3C = c.alertasEstilo
+      ? "\n\n=== PENDÊNCIAS DE ESTILO (3C) ===\nSó nestes parágrafos e só o problema apontado, sem perder nem acrescentar conteúdo (MOTIVO: estilo — …). " +
+        "Gerúndio em fala de personagem pode ficar.\n" + c.textoEstilo
+      : "";
+    const r = await chamarIA(config, item.instrucoes, regras.REFINO + alertas3B + estilo3C + "\n\n" + pares.join("\n\n") +
+      "\n\n=== LEMBRE ===\nVocê está REVISANDO, não traduzindo: a tradução já está pronta. Primeira linha CENA:; depois só os parágrafos com erro real ou com pendência de estilo listada, cada um seguido de MOTIVO:. Sem nada a corrigir: NENHUM.", sessao);
     const motivos = new Map();
     let atual = null;
     const texto = r.texto.split(/\r?\n/).filter(linha => {
@@ -674,9 +679,8 @@ async function traduzirTrecho(item) {
     }
   }
 
-  // 3C (estilo): só quando sobra muita pendência. Estilo miúdo fica para as revisoras;
-  // o dinheiro vai para a fidelidade (a 3C custava uma chamada inteira por trecho).
-  if (!c.grave && c.alertasEstilo > 10) {
+  // 3C separada só de reserva: o estilo já vai na revisão; ela roda se ainda sobrar muita pendência.
+  if (!c.grave && c.alertasEstilo > 15) {
     const novos = await revisar(blocos, "CHECAGEM DE ESTILO (3C)", c.textoEstilo,
       "Reescreva só o que for vício de estilo (seções 6A e 6B), sem perder nem acrescentar conteúdo.");
     await aceitarSeMelhor(novos, "3C");
