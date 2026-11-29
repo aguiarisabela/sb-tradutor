@@ -25,6 +25,25 @@ const AUTOCORRECOES = [
 ];
 
 
+/* Mais-que-perfeito simples mais comuns em romance (só formas que não se confundem com presente ou substantivo). */
+const MAIS_QUE_PERFEITO = [
+  // irregulares
+  "dissera", "fizera", "tivera", "estivera", "pusera", "soubera", "quisera", "trouxera", "viera", "dera",
+  "houvera", "coubera", "desfizera", "refizera", "propusera", "mantivera", "contivera", "detivera", "obtivera",
+  // -ar
+  "deixara", "passara", "ficara", "chegara", "falara", "olhara", "pensara", "levara", "achara", "voltara",
+  "começara", "acabara", "perguntara", "contara", "mandara", "encontrara", "entrara", "notara", "beijara", "tocara",
+  "resmungara", "sussurrara", "murmurara", "gritara", "jurara", "tentara", "esperara", "imaginara", "sonhara", "mudara",
+  "estendera", "deitara", "sentara", "acordara", "ligara", "comprara", "pegara", "jogara", "chamara", "matara",
+  "amara", "salvara", "ganhara", "guardara", "lembrara", "trabalhara", "aceitara", "terminara", "planejara", "parara",
+  "abraçara", "apertara", "arrumara", "segurara", "provocara", "mostrara", "ajudara", "conversara", "explicara",
+  // -er / -ir
+  "perdera", "esquecera", "conhecera", "recebera", "escrevera", "morrera", "aprendera", "crescera", "vencera", "prometera",
+  "bebera", "comera", "vivera", "correra", "escolhera", "entendera", "sofrera", "devera", "metera", "batera",
+  "partira", "saíra", "sentira", "ouvira", "pedira", "dormira", "abrira", "decidira", "conseguira", "dividira",
+  "seguira", "subira", "fugira", "cumprira", "assistira", "descobrira", "permitira", "sorrira", "vestira", "despira"
+];
+
 /* Palavra inteira, aceitando acentos (o \b do JavaScript não entende "tá" ou "né"). */
 const palavra = (lista, flags = "iu") => new RegExp("(?<!\\p{L})(" + lista + ")(?!\\p{L})", flags);
 
@@ -212,7 +231,7 @@ Você é a revisora final de uma editora brasileira exigente. Abaixo estão o or
 1A. De quem é: confira a quem se refere cada "his/her/their/he/she" quando há duas pessoas na cena. Ex.: Gage pensando "bringing up his dead wife and son" → "a própria esposa e o filho mortos" (não "de Hawk"); "their friend Lily" → "a amiga deles, Lily".
 1B. Sentido da palavra NA CENA, não o do dicionário: jacket de equipe tática → "jaqueta" (não "paletó"); appointments com terapeuta → "consultas" (não "encontros"); black sites → "prisões secretas". Na dúvida, pergunte-se: "faz sentido para quem está ali?".
 1C. Voz e pontuação: pensamento em 3ª pessoa no original continua em 3ª ("when was the last time she shaved" → "quando ela tinha depilado", não "depilei"); afirmação não vira pergunta ("Like this," → "Assim.").
-2. Tempo verbal: o mesmo do original. Ação em curso no presente contínuo ("She's paying") → "está pagando". Diálogo que retoma o verbo da fala anterior precisa casar com ela.
+2. Tempo verbal: o mesmo do original. Ação em curso no presente contínuo ("She's paying") → "está pagando". Diálogo que retoma o verbo da fala anterior precisa casar com ela. Em fala, "O que você está fazendo?" e "O que está acontecendo?" são o natural: não troque por "O que você faz?" / "O que acontece?". Na narração, nada de mais-que-perfeito simples ("deixara", "fizera"): "tinha deixado", "fez".
 3. Calco: frase que segue a ordem e as palavras do inglês. Reescreva como uma autora brasileira escreveria ("a head of dark hair" → "o cabelo escuro"; "a smile spreads across his face" → "ele abre um sorriso"; "I don't think I'll make it" → "acho que não vou conseguir").
 4. Expressões idiomáticas: equivalente natural em português, nunca a tradução palavra por palavra.
 5. Possessivos e pronomes sobrando: corte "dele", "dela", "seu", "sua", "meu", "minha" e pronome sujeito quando o contexto já deixa claro ("Ele passa a mão no cabelo", não "Ele passa a mão dele no cabelo dele").
@@ -220,8 +239,25 @@ Você é a revisora final de uma editora brasileira exigente. Abaixo estão o or
 7. Ortografia e concordância (gênero de quem narra e de com quem se fala; "fodido", nunca "fudido").
 8. Fala: a fala de um mesmo personagem num parágrafo nunca se divide em dois travessões seguidos; depois da narração, ela continua no mesmo bloco ("— Obrigado — murmuro. — Amo você.").
 9. Fluidez: a frase lida em voz alta soa natural, sem repetição de palavra próxima (ex.: "cadeia" para prisão e "cadeia alimentar" na mesma frase).
-Mantenha o que já está bom: só reescreva o parágrafo que tiver problema, sem acrescentar conteúdo nem mudar o estilo da autora.
-Devolva SOMENTE os parágrafos que mudou, completos, no formato [número] texto. Mesma formatação (travessão, itálico com *, títulos com #). Se nenhum precisar de mudança, responda apenas: NENHUM.`;
+
+CAÇA DE ERROS DE FIDELIDADE (leia como uma revisora que NÃO fez esta tradução e desconfia dela; frase por frase):
+1. SENTIDO TROCADO: a frase em português diz outra coisa. Releia o inglês na cena inteira antes de decidir. Atenção a: "walked down the hallway… to silence" (chegou e encontrou silêncio, não "andou em silêncio"); "balance out the passion" (compensar a paixão do outro, não "equilibrar as coisas com paixão"); "wag her finger" (balançar o dedo, não "apontar"); "Couldn't have fallen for one of the guys who…" (lamento: "Por que não me apaixonei por um dos caras que…"); para quem a pessoa olha, quem faz cada ação.
+2. DETALHE CORTADO: oração, objeto, advérbio de tom ou imagem que sumiu ("her side of the bed" → "do lado dela da cama"; "the shirt lifted off her ass" → a camiseta subiu e deixou a bunda à mostra; "his mouth flooding" → "com água na boca"; "usually", "totally", "just", "for him").
+3. INTENSIDADE: verbo ou adjetivo mais fraco ou mais forte que o original ("begged" → "implorou", não "pediu"; "raked" → "arranharam", não "percorreram"; "punishing pace" → ritmo implacável, não "intenso"; "painfully hard" mantém o "duro").
+4. TROCADILHO E ECO: quando uma fala retoma a palavra da anterior, o português tem de retomar a mesma palavra ("Is it not working?" / "it's working" → "Não está funcionando?" / "Está funcionando"; "Just lost in thought. Speaking of that—" / "Of thinking?" → "perdida em pensamentos… Por falar nisso…" / "Em pensamentos?"). Jogo de palavras (ex.: "the nasty" → "nas-tay") ganha equivalente que funcione em português, não uma palavra inventada sem graça.
+5. REFERENTE AMBÍGUO: "seu/sua/dele/dela" que, com duas pessoas do mesmo gênero na cena, deixa dúvida de quem é ("os olhos de Lacy" quando Mae é o sujeito da frase).
+6. IDIOMATISMO OU COR AO PÉ DA LETRA: "hung the moon" (como se você fosse a coisa mais incrível do mundo), "dusty rose" (rosa antigo), "your adult" dito por criança (adapte com naturalidade), "Sailor" etc.
+7. ITÁLICO NO LUGAR ERRADO: a ênfase fica na MESMA palavra do original ("getting *me* all hot" → "*me* deixa toda excitada", não "toda" em itálico).
+8. REGISTRO: fala que soa dura ou formal demais para a cena ("O que faz aqui?" → "O que você está fazendo aqui?"), ou coloquial demais ("mande ele" → "mande-o"/"diga para ele").
+9. MAIS-QUE-PERFEITO SIMPLES ("deixara", "fizera", "tivera") → "tinha deixado", "fez", "tinha tido".
+
+Mantenha o que já está bom: só reescreva o parágrafo que tiver problema real, sem trocar palavra por sinônimo, sem acrescentar conteúdo, sem suavizar palavrão e sem mudar o estilo da autora. Gerúndio em fala de personagem é aceito.
+Formato, para CADA parágrafo que mudou:
+[número] parágrafo inteiro corrigido (todas as linhas do parágrafo, com o mesmo número; mesma formatação: travessão, itálico com *, títulos com #)
+MOTIVO: tipo do erro — o que estava errado, em poucas palavras
+Se nenhum precisar de mudança, responda apenas: NENHUM.`;
+
+
 
 /** Orientações das expressões que aparecem neste trecho do original, com o número do parágrafo. */
 function dicasDoTrecho(en) {
@@ -255,6 +291,21 @@ const REGRAS = [
 
   { nome: "registro coloquial", padrao: palavra("tô|tá|tava|tavam|tamo|né|vc|pra|pras|pro|pros|cê"),
     instrucao: "Nunca \"tô\", \"tá\", \"tava\", \"né\", \"pra\", \"pro\", \"vc\", nem em fala: use a forma completa (\"estou\", \"está\", \"para\"). \"tá bom\" → \"está bem\" ou \"certo\"." },
+
+  // Preferência da revisão: nada de "dissera", "fizera", "deixara". Lista fechada (formas comuns em romance),
+  // porque "-ara/-era/-ira" também é presente ("encara", "espera", "respira") e substantivo ("cara", "cadeira").
+  { nome: "mais-que-perfeito simples",
+    padrao: palavra(MAIS_QUE_PERFEITO.join("|")),
+    instrucao: "Sem mais-que-perfeito simples (\"dissera\", \"fizera\", \"deixara\", \"tivera\", \"estendera\"): use o pretérito perfeito (\"disse\", \"fez\") ou \"tinha + particípio\" (\"tinha dito\", \"tinha deixado\", \"tinha estendido\")." },
+
+  { nome: "\"a gente\"", padrao: palavra("a gente"),
+    instrucao: "Sem \"a gente\", nem em fala: use \"nós\" ou reestruture (\"Queria que a gente pudesse\" → \"Queria que pudéssemos\"; \"a gente vai\" → \"vamos\")." },
+
+  // Efeito colateral da regra de "estar + gerúndio": em fala, "O que você está fazendo?" é o natural.
+  { nome: "pergunta que soa traduzida", dialogo: true, soCorrecao: true,
+    teste: (pt, en) => /\bwhat(?:['’]s| is| are| were| was)\s+(?:you\s+|going on|happening)/i.test(en) &&
+      /—\s*\*{0,3}O que (?:você |vocês )?(?:faz|fazem|acontece)(?: aqui)?\s*\?/u.test(pt),
+    instrucao: "Em fala, \"What are you doing?\" → \"O que você está fazendo?\" (ou \"O que está fazendo?\"); \"What's going on?\" → \"O que está acontecendo?\" ou \"O que houve?\". Nunca \"O que você faz?\" / \"O que acontece?\", que ninguém diz numa conversa." },
 
   { nome: "palavra fora do padrão editorial", padrao: palavra("trep\\p{L}*|paparic\\p{L}*|boyzinho\\p{L}*|vendeta\\p{L}*|chiliques?|danad[oa]s?|xoxota\\p{L}*|cu"),
     instrucao: "\"trepar\" → \"transar\"; \"paparico\" → \"mimo\"; \"boyzinho\" → \"rapaz\"; \"vendeta\" → \"vingança\"; \"chilique\" → \"escândalo\"; nunca \"danada\" (use \"porra\", \"caralho\"); nunca \"cu\" nem \"xoxota\" (ass → \"bunda\"; pussy → \"boceta\")." },
