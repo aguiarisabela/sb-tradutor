@@ -18,6 +18,10 @@ const TAMANHO_MINIMO_SKILL = 8000; // caracteres; abaixo disso a skill veio inco
 
 /* Correções automáticas, seguras, feitas sem chamar a IA. */
 const AUTOCORRECOES = [
+  // Marcador de parágrafo que a IA deixou no meio do texto ("[12] Esboço um meio sorriso.") e rótulo "PT:".
+  // Não mexe em [IMG1], que tem letras.
+  [/(^|\s)\[\d+\]\s*/g, "$1"],
+  [/^\s*(?:PT|EN):\s*/, ""],
   [/\bOkay\b/g, "Ok"],
   [/\bokay\b/g, "ok"],
   [/\bOKAY\b/g, "OK"],
