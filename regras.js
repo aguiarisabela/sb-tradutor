@@ -162,6 +162,8 @@ const RE_CALCOS = CALCOS.map(([p, s]) => [palavra(p), s]);
  * O código procura no inglês ANTES de traduzir e manda a orientação só quando a
  * expressão aparece no trecho (não aumenta o pedido dos trechos que não têm). */
 const EXPRESSOES_EN = [
+  [/\b(?:unwittingly|unknowingly)\b/i, "unwittingly / unknowingly → \"sem querer\", \"sem saber\". Cuidado com a negação: \"She didn't unwittingly sell…\" = ela vendeu DE PROPÓSITO → \"Não foi sem querer que ela vendeu…\" (nunca \"Não vendeu de propósito\", que inverte o sentido)"],
+  [/\band a half bath/i, "three and a half baths → \"três banheiros e um lavabo\" (nunca \"três banheiros e meio\")"],
   [/\bnext thing (?:I|she|he|we) kn(?:ow|ew)\b/i, "the next thing I know → \"Quando me dou conta…\" / \"De repente…\" (nunca \"A próxima coisa que sei\")"],
   [/\b(?:says|said|asks|asked|whispers|whispered) to (?:her|him)\b/i, "\"says to her\" com mais gente na cena: diga para quem a fala vai (\"diz um homem a ela\"), senão parece dirigida ao narrador"],
   [/^\s*(?:#+\s*)?(?:then|now)\s*(?:\.{3}|…|:)?\s*$/i, "\"Then…\" / \"Now…\" sozinhos na linha marcam o TEMPO da cena (passado/flashback x presente): Then → \"Antes…\" (ou \"Naquela época…\"); Now → \"Agora…\". Nunca \"Então…\". Use a mesma forma em todo o livro"],
@@ -252,6 +254,7 @@ SEU FOCO PRINCIPAL É FIDELIDADE E SENTIDO. Estilo (gerúndio, possessivos, "est
 10. TEMPO VERBAL E CONCORDÂNCIA: o mesmo tempo do original; gênero de quem fala e de com quem se fala ("pronta" para Lacy).
 11. FALA PERDIDA OU MUDADA: nenhuma fala, gesto, reação ou gagueira some; palavrão e cena explícita com o mesmo peso, sem suavizar.
 
+Quando você separa fala e narração em blocos, quem fala tem de continuar claro: se a narração ("I nod", "she sighs") vinha junto da fala, mantenha-a no mesmo bloco (— Ela precisa ir embora — digo, e assinto.) para a fala não parecer de outra pessoa. Pensamento em itálico segue a regra da fala: "*O que ele está fazendo aqui?*", nunca "*O que ele faz aqui?*".
 Formatação do padrão SB NÃO é erro e não se tira: mensagem de texto/chat com o nome de quem envia em **negrito** numa linha e a mensagem em *itálico* na seguinte, mesmo que o inglês não tenha formatação; títulos com #.
 Mantenha o que está certo, mesmo que você escrevesse diferente. Não troque palavra por sinônimo, não acrescente nada que não esteja no inglês.
 A PRIMEIRA linha da resposta é sempre o resumo da cena, numa linha só:

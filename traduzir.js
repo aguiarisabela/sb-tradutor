@@ -622,6 +622,8 @@ async function traduzirTrecho(item) {
 
   // Refino editorial + 3C numa chamada só: segunda leitura com o inglês ao lado, já
   // levando as pendências de estilo da 3C. Volta só o que mudou.
+  // Motivos da revisão por parágrafo: a trava de conteúdo usa para não desfazer uma correção.
+  const motivosRevisao = new Map();
   if (!c.grave) {
     // Refino + revisão de fidelidade na MESMA chamada, em todo livro.
     // Pares EN/PT lado a lado, com a instrução de revisão primeiro. (Começar pelo pedido da tradução,
@@ -644,7 +646,7 @@ async function traduzirTrecho(item) {
       : "";
     const r = await chamarIA(config, item.instrucoes, regras.REFINO + alertas3B + estilo3C + "\n\n" + pares.join("\n\n") +
       "\n\n=== LEMBRE ===\nVocê está REVISANDO, não traduzindo: a tradução já está pronta. Primeira linha CENA:; depois só os parágrafos com erro real ou com pendência de estilo listada, cada um seguido de MOTIVO:. Sem nada a corrigir: NENHUM.", sessao);
-    const motivos = new Map();
+    const motivos = motivosRevisao;
     let atual = null;
     const texto = r.texto.split(/\r?\n/).filter(linha => {
       const l = linha.trim();
@@ -728,7 +730,11 @@ async function traduzirTrecho(item) {
       "Traduza cada um DE NOVO, do zero, frase por frase, com todo o conteúdo do inglês e seguindo todas as regras. " +
       "Devolva cada um no formato [número] texto, com o mesmo número do original.\n\n" +
       ruins.map(v => "[" + v.num + "] " + regras.textoEN(item.en, v.num) + "\nPROBLEMA: " +
-        v.instrucoes.join(" ")).join("\n\n");
+        v.instrucoes.join(" ") +
+        "\nVERSÃO ATUAL (referência; recupere o que falta sem desfazer o que está certo): " +
+        blocos.filter(b => b.num === v.num).map(b => b.texto).join(" / ") +
+        (motivosRevisao.has(v.num) ? "\nA REVISÃO JÁ CORRIGIU ESTE PONTO, MANTENHA: " + motivosRevisao.get(v.num) : "")
+      ).join("\n\n");
 
     const r = await chamarIA(item.config, item.instrucoes, pedido + regras.lembreteFinal(), sessao);
     const quer = new Set(ruins.map(v => v.num));
