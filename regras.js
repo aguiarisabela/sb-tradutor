@@ -243,6 +243,7 @@ SEU FOCO PRINCIPAL É FIDELIDADE E SENTIDO. Estilo (gerúndio, possessivos, "est
 10. TEMPO VERBAL E CONCORDÂNCIA: o mesmo tempo do original; gênero de quem fala e de com quem se fala ("pronta" para Lacy).
 11. FALA PERDIDA OU MUDADA: nenhuma fala, gesto, reação ou gagueira some; palavrão e cena explícita com o mesmo peso, sem suavizar.
 
+Formatação do padrão SB NÃO é erro e não se tira: mensagem de texto/chat com o nome de quem envia em **negrito** numa linha e a mensagem em *itálico* na seguinte, mesmo que o inglês não tenha formatação; títulos com #.
 Mantenha o que está certo, mesmo que você escrevesse diferente. Não troque palavra por sinônimo, não acrescente nada que não esteja no inglês.
 A PRIMEIRA linha da resposta é sempre o resumo da cena, numa linha só:
 CENA: quem está presente, quem fala com quem, onde estão, o que acontece e o tom
