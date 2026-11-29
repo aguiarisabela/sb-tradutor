@@ -624,24 +624,17 @@ async function traduzirTrecho(item) {
   // levando as pendências de estilo da 3C. Volta só o que mudou.
   let refinado = false;
   if (!c.grave) {
-    const pares = [];
-    for (let k = 1; k <= n; k++) {
-      pares.push("[" + k + "] EN: " + regras.textoEN(item.en, k) + "\n[" + k + "] PT: " +
-        blocos.filter(b => b.num === k).map(b => (b.nivel ? "#".repeat(b.nivel) + " " : "") + b.texto).join("\n"));
-    }
-
     const estilo = c.alertasEstilo
       ? "\n\nPENDÊNCIAS DE ESTILO (3C) — resolva também, nos parágrafos indicados:\n" + c.textoEstilo
       : "";
-    // Refino + revisão de fidelidade na MESMA chamada (o inglês e o português já vão juntos aqui;
-    // uma chamada separada reenviaria tudo e custaria bem mais).
-    // Na config do livro: "modeloRevisao" usa outro modelo só nesta etapa; "esforcoRevisao" ("low", "medium")
-    // controla quanto a IA pensa aqui (padrão: o mesmo esforço da tradução).
-    const config = { ...item.config,
-      modelo: item.config.modeloRevisao || item.config.modelo,
-      esforco: item.config.esforcoRevisao || item.config.esforco };
-    const r = await chamarIA(config, item.instrucoes, regras.REFINO + estilo + "\n\n" + pares.join("\n\n"),
-      item.config.modeloRevisao ? sessao + "-rev" : sessao); // mesmo modelo: mesma sessão, aproveita o cache da skill
+    // Refino + revisão de fidelidade na MESMA chamada, em todo livro, pensando em "medium"
+    // (a tradução pensa em "low"; é aqui que se pega erro de sentido e de cena).
+    // A mensagem começa igual à da tradução (skill + pedido com o inglês): essa parte sai do
+    // cache, com desconto, e não é cobrada de novo a preço cheio. Depois vem só a versão em português.
+    const config = { ...item.config, esforco: "medium" };
+    const r = await chamarIA(config, item.instrucoes, item.pedido +
+      "\n\n=== SUA VERSÃO ATUAL (mesma numeração do original acima) ===\n" + versao(blocos) +
+      "\n\n" + regras.REFINO + estilo, sessao);
     const motivos = [];
     const texto = r.texto.replace(/^\s*MOTIVO:\s*(.+)$/gm, (_, m) => { motivos.push(m.trim()); return ""; })
       .replace(/^\[\d+\]\s*EN:.*$/gm, "").replace(/^(\[\d+\])\s*PT:\s*/gm, "$1 ");
