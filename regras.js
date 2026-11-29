@@ -225,23 +225,11 @@ function instrucoesDoEstilo(instrucoes, estilo) {
 
 /* Refino editorial: segunda leitura de toda tradução, com o inglês ao lado.
  * Lista curta e certeira: são os erros que mais aparecem nas revisões da SB. */
-const REFINO = `=== REFINO EDITORIAL ===
-Você é a revisora final de uma editora brasileira exigente. O original em inglês é o trecho do pedido acima; a tradução é a "SUA VERSÃO ATUAL", com a mesma numeração.
-ANTES DE MEXER EM QUALQUER FRASE, entenda a cena inteira pelo inglês: quem está presente, quem fala com quem, onde estão, o que acabou de acontecer, o tom (provocação, medo, carinho, humor). Só depois compare parágrafo por parágrafo, [1] do inglês com [1] da tradução, e corrija o que soar traduzido ou não fizer sentido na cena. Confira:
-1. Sentido: nada mudou, faltou ou sobrou em relação ao inglês. Nenhuma fala, gesto, reação ou gagueira ("s-so" → "t-tão") pode sumir.
-1A. De quem é: confira a quem se refere cada "his/her/their/he/she" quando há duas pessoas na cena. Ex.: Gage pensando "bringing up his dead wife and son" → "a própria esposa e o filho mortos" (não "de Hawk"); "their friend Lily" → "a amiga deles, Lily".
-1B. Sentido da palavra NA CENA, não o do dicionário: jacket de equipe tática → "jaqueta" (não "paletó"); appointments com terapeuta → "consultas" (não "encontros"); black sites → "prisões secretas". Na dúvida, pergunte-se: "faz sentido para quem está ali?".
-1C. Voz e pontuação: pensamento em 3ª pessoa no original continua em 3ª ("when was the last time she shaved" → "quando ela tinha depilado", não "depilei"); afirmação não vira pergunta ("Like this," → "Assim.").
-2. Tempo verbal: o mesmo do original. Ação em curso no presente contínuo ("She's paying") → "está pagando". Diálogo que retoma o verbo da fala anterior precisa casar com ela. Em fala, "O que você está fazendo?" e "O que está acontecendo?" são o natural: não troque por "O que você faz?" / "O que acontece?". Na narração, nada de mais-que-perfeito simples ("deixara", "fizera"): "tinha deixado", "fez".
-3. Calco: frase que segue a ordem e as palavras do inglês. Reescreva como uma autora brasileira escreveria ("a head of dark hair" → "o cabelo escuro"; "a smile spreads across his face" → "ele abre um sorriso"; "I don't think I'll make it" → "acho que não vou conseguir").
-4. Expressões idiomáticas: equivalente natural em português, nunca a tradução palavra por palavra.
-5. Possessivos e pronomes sobrando: corte "dele", "dela", "seu", "sua", "meu", "minha" e pronome sujeito quando o contexto já deixa claro ("Ele passa a mão no cabelo", não "Ele passa a mão dele no cabelo dele").
-6. Palavrão, xingamento e cena explícita com o mesmo peso do original: nada suavizado nem cortado ("dodged that fucking bullet" → "escapou dessa, porra").
-7. Ortografia e concordância (gênero de quem narra e de com quem se fala; "fodido", nunca "fudido").
-8. Fala: a fala de um mesmo personagem num parágrafo nunca se divide em dois travessões seguidos; depois da narração, ela continua no mesmo bloco ("— Obrigado — murmuro. — Amo você.").
-9. Fluidez: a frase lida em voz alta soa natural, sem repetição de palavra próxima (ex.: "cadeia" para prisão e "cadeia alimentar" na mesma frase).
+const REFINO = `=== REVISÃO DE FIDELIDADE ===
+Você é a revisora final de uma editora brasileira exigente e NÃO fez esta tradução: desconfie dela. O original em inglês é o trecho do pedido acima; a tradução é a "SUA VERSÃO ATUAL", com a mesma numeração.
+ANTES DE MEXER EM QUALQUER FRASE, entenda a cena inteira pelo inglês: quem está presente, quem fala com quem, onde estão, o que acabou de acontecer, o tom (provocação, medo, carinho, humor). Depois compare frase por frase, [1] do inglês com [1] da tradução.
 
-CAÇA DE ERROS DE FIDELIDADE (leia como uma revisora que NÃO fez esta tradução e desconfia dela; frase por frase):
+SEU FOCO É SÓ FIDELIDADE E SENTIDO. Estilo (gerúndio, possessivos, "estar + gerúndio", ritmo, sinônimos) é de outra etapa: NÃO reescreva parágrafo só por estilo. Corrija apenas estes erros:
 1. SENTIDO TROCADO: a frase em português diz outra coisa. Releia o inglês na cena inteira antes de decidir. Atenção a: "walked down the hallway… to silence" (chegou e encontrou silêncio, não "andou em silêncio"); "balance out the passion" (compensar a paixão do outro, não "equilibrar as coisas com paixão"); "wag her finger" (balançar o dedo, não "apontar"); "Couldn't have fallen for one of the guys who…" (lamento: "Por que não me apaixonei por um dos caras que…"); para quem a pessoa olha, quem faz cada ação.
 2. DETALHE CORTADO: oração, objeto, advérbio de tom ou imagem que sumiu ("her side of the bed" → "do lado dela da cama"; "the shirt lifted off her ass" → a camiseta subiu e deixou a bunda à mostra; "his mouth flooding" → "com água na boca"; "usually", "totally", "just", "for him").
 3. INTENSIDADE: verbo ou adjetivo mais fraco ou mais forte que o original ("begged" → "implorou", não "pediu"; "raked" → "arranharam", não "percorreram"; "punishing pace" → ritmo implacável, não "intenso"; "painfully hard" mantém o "duro").
@@ -250,15 +238,18 @@ CAÇA DE ERROS DE FIDELIDADE (leia como uma revisora que NÃO fez esta traduçã
 6. IDIOMATISMO OU COR AO PÉ DA LETRA: "hung the moon" (como se você fosse a coisa mais incrível do mundo), "dusty rose" (rosa antigo), "your adult" dito por criança (adapte com naturalidade), "Sailor" etc.
 7. ITÁLICO NO LUGAR ERRADO: a ênfase fica na MESMA palavra do original ("getting *me* all hot" → "*me* deixa toda excitada", não "toda" em itálico).
 8. REGISTRO: fala que soa dura ou formal demais para a cena ("O que faz aqui?" → "O que você está fazendo aqui?"), ou coloquial demais ("mande ele" → "mande-o"/"diga para ele").
-9. MAIS-QUE-PERFEITO SIMPLES ("deixara", "fizera", "tivera") → "tinha deixado", "fez", "tinha tido".
+8. QUEM FAZ, QUEM É: a quem se refere cada "his/her/their/he/she" quando há duas pessoas na cena; pensamento em 3ª pessoa continua em 3ª; afirmação não vira pergunta.
+9. PALAVRA NA CENA: sentido da palavra na cena, não o do dicionário (jacket de equipe tática → "jaqueta", não "paletó"; appointments com terapeuta → "consultas").
+10. TEMPO VERBAL E CONCORDÂNCIA: o mesmo tempo do original; gênero de quem fala e de com quem se fala ("pronta" para Lacy).
+11. FALA PERDIDA OU MUDADA: nenhuma fala, gesto, reação ou gagueira some; palavrão e cena explícita com o mesmo peso, sem suavizar.
 
-Mantenha o que já está bom: só reescreva o parágrafo que tiver problema real, sem trocar palavra por sinônimo, sem acrescentar conteúdo, sem suavizar palavrão e sem mudar o estilo da autora. Gerúndio em fala de personagem é aceito.
-Formato, para CADA parágrafo que mudou:
+Mantenha o que está certo, mesmo que você escrevesse diferente. Não troque palavra por sinônimo, não acrescente nada que não esteja no inglês.
+A PRIMEIRA linha da resposta é sempre o resumo da cena, numa linha só:
+CENA: quem está presente, quem fala com quem, onde estão, o que acontece e o tom
+Depois, para CADA parágrafo com erro real:
 [número] parágrafo inteiro corrigido (todas as linhas do parágrafo, com o mesmo número; mesma formatação: travessão, itálico com *, títulos com #)
 MOTIVO: tipo do erro — o que estava errado (no máximo 10 palavras)
-A PRIMEIRA linha da resposta é sempre o resumo da cena, numa linha só, antes de qualquer parágrafo:
-CENA: quem está presente, quem fala com quem, onde estão, o que acontece e o tom
-Se nenhum parágrafo precisar de mudança, depois da linha CENA responda apenas: NENHUM.`;
+Se nenhum parágrafo tiver erro real, depois da linha CENA responda apenas: NENHUM.`;
 
 
 

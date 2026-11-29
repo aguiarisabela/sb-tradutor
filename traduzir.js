@@ -622,19 +622,16 @@ async function traduzirTrecho(item) {
 
   // Refino editorial + 3C numa chamada só: segunda leitura com o inglês ao lado, já
   // levando as pendências de estilo da 3C. Volta só o que mudou.
-  let refinado = false;
   if (!c.grave) {
-    const estilo = c.alertasEstilo
-      ? "\n\nPENDÊNCIAS DE ESTILO (3C) — resolva também, nos parágrafos indicados:\n" + c.textoEstilo
-      : "";
     // Refino + revisão de fidelidade na MESMA chamada, em todo livro.
     // A mensagem começa igual à da tradução (skill + pedido com o inglês): essa parte sai do
     // cache, com desconto, e não é cobrada de novo a preço cheio. Depois vem só a versão em português.
-    // Esforço igual ao da tradução: "medium" triplicava o custo (raciocínio cobrado como resposta)
-    // e perdia o cache da OpenAI. A análise da cena vem da linha CENA:, bem mais barata.
-    const r = await chamarIA(item.config, item.instrucoes, item.pedido +
+    // "medium" só aqui, e só para fidelidade: o estilo saiu do refino (vai para a 3C, em "low"),
+    // então a IA pensa mais mas reescreve poucos parágrafos, e a resposta fica curta.
+    const config = { ...item.config, esforco: "medium" };
+    const r = await chamarIA(config, item.instrucoes, item.pedido +
       "\n\n=== SUA VERSÃO ATUAL (mesma numeração do original acima) ===\n" + versao(blocos) +
-      "\n\n" + regras.REFINO + estilo, sessao);
+      "\n\n" + regras.REFINO, sessao);
     // Só entra parágrafo com MOTIVO: sem motivo, a IA está retraduzindo e não revisando
     // (já reescreveu um trecho inteiro sem justificar nada). O resto fica como estava.
     const motivos = new Map();
@@ -653,10 +650,9 @@ async function traduzirTrecho(item) {
     const semMotivo = [...new Set(todos.filter(b => !motivos.has(b.num)).map(b => b.num))];
     if (semMotivo.length) log("Refino: " + semMotivo.length + " parágrafo(s) reescrito(s) sem MOTIVO, descartado(s).");
 
-    refinado = !r.cortado;
     if (corrigidos.length && !r.cortado) {
       const nums = [...new Set(corrigidos.map(b => b.num))];
-      log("Refino (com 3C e revisão de fidelidade): reescreveu §" + nums.join(", §") + "." +
+      log("Revisão de fidelidade: corrigiu §" + nums.join(", §") + "." +
         nums.map(k => "\n   §" + k + ": " + motivos.get(k)).join(""));
       await aceitarSeMelhor(trocar(blocos, corrigidos), "Refino");
     } else {
@@ -664,9 +660,8 @@ async function traduzirTrecho(item) {
     }
   }
 
-  // 3C separada só de reserva: quando o refino não rodou (resposta cortada)
-  // ou quando ainda sobraram muitas pendências de estilo (mais de 5).
-  if (!c.grave && c.alertasEstilo && (!refinado || c.alertasEstilo > 5)) {
+  // 3C: o estilo agora é só desta etapa (o refino cuida da fidelidade), em todo trecho com pendência.
+  if (!c.grave && c.alertasEstilo) {
     const novos = await revisar(blocos, "CHECAGEM DE ESTILO (3C)", c.textoEstilo,
       "Reescreva só o que for vício de estilo (seções 6A e 6B), sem perder nem acrescentar conteúdo.");
     await aceitarSeMelhor(novos, "3C");
