@@ -627,16 +627,17 @@ async function traduzirTrecho(item) {
     const estilo = c.alertasEstilo
       ? "\n\nPENDÊNCIAS DE ESTILO (3C) — resolva também, nos parágrafos indicados:\n" + c.textoEstilo
       : "";
-    // Refino + revisão de fidelidade na MESMA chamada, em todo livro, pensando em "medium"
-    // (a tradução pensa em "low"; é aqui que se pega erro de sentido e de cena).
+    // Refino + revisão de fidelidade na MESMA chamada, em todo livro.
     // A mensagem começa igual à da tradução (skill + pedido com o inglês): essa parte sai do
     // cache, com desconto, e não é cobrada de novo a preço cheio. Depois vem só a versão em português.
-    const config = { ...item.config, esforco: "medium" };
-    const r = await chamarIA(config, item.instrucoes, item.pedido +
+    // Esforço igual ao da tradução: "medium" triplicava o custo (raciocínio cobrado como resposta)
+    // e perdia o cache da OpenAI. A análise da cena vem da linha CENA:, bem mais barata.
+    const r = await chamarIA(item.config, item.instrucoes, item.pedido +
       "\n\n=== SUA VERSÃO ATUAL (mesma numeração do original acima) ===\n" + versao(blocos) +
       "\n\n" + regras.REFINO + estilo, sessao);
     const motivos = [];
-    const texto = r.texto.replace(/^\s*MOTIVO:\s*(.+)$/gm, (_, m) => { motivos.push(m.trim()); return ""; })
+    const texto = r.texto.replace(/^\s*CENA:.*$/gim, "")
+      .replace(/^\s*MOTIVO:\s*(.+)$/gm, (_, m) => { motivos.push(m.trim()); return ""; })
       .replace(/^\[\d+\]\s*EN:.*$/gm, "").replace(/^(\[\d+\])\s*PT:\s*/gm, "$1 ");
     const corrigidos = regras.autocorrigir(lerResposta(texto, item.en));
 

@@ -255,8 +255,10 @@ CAÇA DE ERROS DE FIDELIDADE (leia como uma revisora que NÃO fez esta traduçã
 Mantenha o que já está bom: só reescreva o parágrafo que tiver problema real, sem trocar palavra por sinônimo, sem acrescentar conteúdo, sem suavizar palavrão e sem mudar o estilo da autora. Gerúndio em fala de personagem é aceito.
 Formato, para CADA parágrafo que mudou:
 [número] parágrafo inteiro corrigido (todas as linhas do parágrafo, com o mesmo número; mesma formatação: travessão, itálico com *, títulos com #)
-MOTIVO: tipo do erro — o que estava errado, em poucas palavras
-Se nenhum precisar de mudança, responda apenas: NENHUM.`;
+MOTIVO: tipo do erro — o que estava errado (no máximo 10 palavras)
+A PRIMEIRA linha da resposta é sempre o resumo da cena, numa linha só, antes de qualquer parágrafo:
+CENA: quem está presente, quem fala com quem, onde estão, o que acontece e o tom
+Se nenhum parágrafo precisar de mudança, depois da linha CENA responda apenas: NENHUM.`;
 
 
 
