@@ -718,8 +718,9 @@ async function traduzirTrecho(item) {
   // Fala perdida é certeira: o trecho não é gravado (refaz o trecho inteiro e, depois, pausa o livro).
   const falas = criticas(violacoes).filter(v => v.criticas.includes("fala perdida"));
   if (falas.length) {
-    throw erro("FALTA", "Fala perdida em " + falas.map(v => "§" + v.num).join(", ") +
-      " depois de todas as correções. Nada foi gravado." + falas.map(mostrar).join(""));
+    // Já foi traduzido do zero 2 vezes: refazer o trecho inteiro só gasta crédito. Pausa direto.
+    throw Object.assign(erro("FALTA", "Fala perdida em " + falas.map(v => "§" + v.num).join(", ") +
+      " depois de todas as correções. Nada foi gravado." + falas.map(mostrar).join("")), { semRefazer: true });
   }
 
   // "Trecho cortado" é medido pelo tamanho e pode ser alarme falso (texto que encurta naturalmente).
@@ -863,7 +864,7 @@ async function main() {
         const chave = item.originalId + ":" + JSON.stringify(item.pos);
         refeitos[chave] = (refeitos[chave] || 0) + 1;
 
-        if (refeitos[chave] <= 1) {
+        if (refeitos[chave] <= 1 && !e.semRefazer) {
           log(e.message + " Refazendo o trecho inteiro. Nada foi gravado.");
           continue;
         }
