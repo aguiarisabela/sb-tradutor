@@ -338,7 +338,7 @@ const REGRAS = [
   // Palavrão do original que sumiu: "you look like shit" → "você está horrível",
   // "Fuck that" → "Que se dane", "beat the shit out of" → "espancava".
   { nome: "palavrão suavizado", soCorrecao: true,
-    teste: (pt, en) => /\b(?:fuck\w*|shit\w*|bullshit|motherfuck\w*|bitch\w*|asshole\w*|dick\w*|cock\w*|pussy|goddamn\w*|damn\w*)\b/i.test(en) &&
+    teste: (pt, en) => /\b(?:hell(?= yeah| no| of| with| out|,|!)|fuck\w*|shit\w*|bullshit|motherfuck\w*|bitch\w*|asshole\w*|dick\w*|cock\w*|pussy|goddamn\w*|damn\w*)\b/i.test(en) &&
       !palavra("porra|merda\\p{L}*|caralho|foda\\p{L}*|fod\\p{L}+|puta\\p{L}*|cacete|droga|desgraç\\p{L}*|maldit\\p{L}*|inferno|bosta|cretin\\p{L}*|babaca|idiota|vadia|cuzão|filh\\p{L}* da puta|pau|boceta|pinto|saco|escrot\\p{L}*|sacana\\p{L}*|diab\\p{L}*|cacet\\p{L}*").test(pt),
     instrucao: "O original tem palavrão e a tradução ficou sem nenhum: devolva o mesmo peso (\"you look like shit\" → \"você está um lixo\"/\"está uma merda\"; \"Fuck that\" → \"Foda-se isso\"; \"beat the shit out of\" → \"descer a porrada\"; \"get our shit together\" → \"tomar jeito, porra\"). Nunca suavize." },
 

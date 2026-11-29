@@ -243,7 +243,9 @@ async function chamarIA(config, instrucoes, mensagem, sessao) {
         porProvedor[nome] = porProvedor[nome] || { custo: 0, saida: 0 };
         porProvedor[nome].custo += json.usage.cost || 0;
         porProvedor[nome].saida += json.usage.completion_tokens || 0;
-        chamadasDoTrecho.push((json.provider || "?") + " " + (lidos ? Math.round(100 * doCache / lidos) : 0) + "%");
+        // Custo de cada chamada no registro, para saber qual etapa pesa mais.
+        chamadasDoTrecho.push((json.provider || "?") + " " + (lidos ? Math.round(100 * doCache / lidos) : 0) + "% " +
+          "US$ " + (json.usage.cost || 0).toFixed(4) + " (resposta " + (json.usage.completion_tokens || 0) + ")");
       }
 
       // Cortada por tamanho: devolve o que veio; quem chamou pede a continuação.
