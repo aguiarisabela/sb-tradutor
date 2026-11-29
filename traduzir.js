@@ -541,11 +541,9 @@ async function traduzirTrecho(item) {
   let c = await conferir(blocos);
   let rodadas = 0;
 
-  // 3B: alerta simples corrige uma vez; parágrafo faltando, até o limite do Config.
-  while (
-    (c.grave && rodadas < item.config.rodadas) ||
-    (c.alertas && rodadas === 0)
-  ) {
+  // 3B: aqui só o grave (parágrafo faltando), até o limite do Config. Alerta simples (🟨) vai
+  // junto para a revisão de fidelidade, que já relê o trecho com o inglês: uma chamada a menos.
+  while (c.grave && rodadas < item.config.rodadas) {
     rodadas++;
 
     const novos = await revisar(blocos, "CHECAGEM MECÂNICA (3B)", c.textoConferencia,
@@ -635,7 +633,11 @@ async function traduzirTrecho(item) {
     }
     // "medium" só aqui, e só para fidelidade: o estilo saiu do refino (vai para a 3C, em "low").
     const config = { ...item.config, esforco: "medium" };
-    const r = await chamarIA(config, item.instrucoes, regras.REFINO + "\n\n" + pares.join("\n\n") +
+    const alertas3B = c.alertas
+      ? "\n\n=== PONTOS DA CHECAGEM MECÂNICA (3B) ===\nConfira cada um com o inglês. Se for corte, acréscimo ou erro real, corrija (com MOTIVO). " +
+        "Se, conferido, estiver certo, não mexa.\n" + c.textoConferencia
+      : "";
+    const r = await chamarIA(config, item.instrucoes, regras.REFINO + alertas3B + "\n\n" + pares.join("\n\n") +
       "\n\n=== LEMBRE ===\nVocê está REVISANDO, não traduzindo: a tradução já está pronta. Primeira linha CENA:; depois só os parágrafos com erro real, cada um seguido de MOTIVO:. Sem erro: NENHUM.", sessao);
     const motivos = new Map();
     let atual = null;
@@ -661,10 +663,20 @@ async function traduzirTrecho(item) {
     } else {
       log(r.cortado ? "Refino descartado (resposta cortada)." : "Refino: nada a mudar.");
     }
+
+    // Reserva: se a revisão não aproveitou nada e ainda há alerta da 3B, corrige como antes.
+    if (!corrigidos.length && c.alertas && !c.grave) {
+      const novos = await revisar(blocos, "CHECAGEM MECÂNICA (3B)", c.textoConferencia,
+        "Confira cada ponto com o original. Traduza o que faltou e insira no lugar certo; " +
+        "corrija perda, acréscimo ou erro; mantenha o que, conferido, estiver correto.");
+      const nova = await conferir(novos);
+      if (melhorOuIgual(nova, c)) { blocos = novos; c = nova; }
+    }
   }
 
-  // 3C: o estilo agora é só desta etapa (o refino cuida da fidelidade), em todo trecho com pendência.
-  if (!c.grave && c.alertasEstilo) {
+  // 3C (estilo): só quando sobra muita pendência. Estilo miúdo fica para as revisoras;
+  // o dinheiro vai para a fidelidade (a 3C custava uma chamada inteira por trecho).
+  if (!c.grave && c.alertasEstilo > 10) {
     const novos = await revisar(blocos, "CHECAGEM DE ESTILO (3C)", c.textoEstilo,
       "Reescreva só o que for vício de estilo (seções 6A e 6B), sem perder nem acrescentar conteúdo.");
     await aceitarSeMelhor(novos, "3C");
