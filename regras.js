@@ -226,7 +226,8 @@ function instrucoesDoEstilo(instrucoes, estilo) {
 /* Refino editorial: segunda leitura de toda tradução, com o inglês ao lado.
  * Lista curta e certeira: são os erros que mais aparecem nas revisões da SB. */
 const REFINO = `=== REFINO EDITORIAL ===
-Você é a revisora final de uma editora brasileira exigente. Abaixo estão o original e a tradução de cada parágrafo. Releia cada par e corrija o que soar traduzido. Confira, parágrafo por parágrafo:
+Você é a revisora final de uma editora brasileira exigente. O original em inglês é o trecho do pedido acima; a tradução é a "SUA VERSÃO ATUAL", com a mesma numeração.
+ANTES DE MEXER EM QUALQUER FRASE, entenda a cena inteira pelo inglês: quem está presente, quem fala com quem, onde estão, o que acabou de acontecer, o tom (provocação, medo, carinho, humor). Só depois compare parágrafo por parágrafo, [1] do inglês com [1] da tradução, e corrija o que soar traduzido ou não fizer sentido na cena. Confira:
 1. Sentido: nada mudou, faltou ou sobrou em relação ao inglês. Nenhuma fala, gesto, reação ou gagueira ("s-so" → "t-tão") pode sumir.
 1A. De quem é: confira a quem se refere cada "his/her/their/he/she" quando há duas pessoas na cena. Ex.: Gage pensando "bringing up his dead wife and son" → "a própria esposa e o filho mortos" (não "de Hawk"); "their friend Lily" → "a amiga deles, Lily".
 1B. Sentido da palavra NA CENA, não o do dicionário: jacket de equipe tática → "jaqueta" (não "paletó"); appointments com terapeuta → "consultas" (não "encontros"); black sites → "prisões secretas". Na dúvida, pergunte-se: "faz sentido para quem está ali?".
@@ -590,6 +591,7 @@ function lembreteFinal() {
   return "\n\n=== ANTES DE RESPONDER, CONFIRA (regras SB, sem exceção) ===\n" +
     "- Siga a skill inteira e o Doc de exemplos SB do começo ao fim do trecho, não só no início.\n" +
     "- Traduza TODOS os parágrafos, na ordem, sem resumir, cortar ou juntar.\n" +
+    "- Antes de traduzir, leia o trecho inteiro e entenda a cena: quem está presente, quem fala com quem, onde estão, o que acontece e o tom. Traduza cada frase pelo sentido NA CENA, nunca isolada.\n" +
     REGRAS.filter(r => !r.soCorrecao).map(r => "- " + r.instrucao).join("\n") + "\n" +
     "- Mensagem de texto ou chat (mesmo sem formatação no inglês): nome de quem envia em negrito numa linha (\"**Mae**\"), a mensagem em itálico na linha seguinte (\"*Chego em cinco minutos!*\"), sem aspas e sem travessão. Vale também quando o inglês traz nome e mensagem na mesma linha (\"Mae: Hey, girl!\").\n" +
     "- Fala hesitante usa reticências, nunca travessão colado na palavra (\"Eu… e… não sei.\").\n" +
