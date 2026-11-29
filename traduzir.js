@@ -640,7 +640,7 @@ async function traduzirTrecho(item) {
     // Pendências de estilo (3C) na mesma chamada: a 3C separada lia o trecho inteiro de novo.
     const estilo3C = c.alertasEstilo
       ? "\n\n=== PENDÊNCIAS DE ESTILO (3C) ===\nSó nestes parágrafos e só o problema apontado, sem perder nem acrescentar conteúdo (MOTIVO: estilo — …). " +
-        "Gerúndio em fala de personagem pode ficar.\n" + c.textoEstilo
+        "Em fala de personagem, gerúndio e \"estar + gerúndio\" ficam (\"O que você está fazendo?\" é o natural): só mexa na narração.\n" + c.textoEstilo
       : "";
     const r = await chamarIA(config, item.instrucoes, regras.REFINO + alertas3B + estilo3C + "\n\n" + pares.join("\n\n") +
       "\n\n=== LEMBRE ===\nVocê está REVISANDO, não traduzindo: a tradução já está pronta. Primeira linha CENA:; depois só os parágrafos com erro real ou com pendência de estilo listada, cada um seguido de MOTIVO:. Sem nada a corrigir: NENHUM.", sessao);

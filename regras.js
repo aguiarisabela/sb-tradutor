@@ -21,7 +21,9 @@ const AUTOCORRECOES = [
   [/\bOkay\b/g, "Ok"],
   [/\bokay\b/g, "ok"],
   [/\bOKAY\b/g, "OK"],
-  [/(?<!\p{L})([Ff])udid(?=[oa]s?(?!\p{L}))/gu, "$1odid"]
+  [/(?<!\p{L})([Ff])udid(?=[oa]s?(?!\p{L}))/gu, "$1odid"],
+  // "clench" é cerrar, não cercar: "cerco o maxilar" → "cerro o maxilar" (erro que se repete na tradução).
+  [/(?<!\p{L})([Cc])erc(o|ou|a|am|ava|avam|ei|amos|aram)(\s+(?:(?:os|meus|seus)\s+(?:dentes|punhos|lábios)|(?:o|meu|seu)\s+(?:maxilar|queixo|punho)|(?:a|minha|sua)\s+(?:mandíbula|boca|mão)|(?:as|minhas|suas)\s+(?:mãos|mandíbulas)))/gu, "$1err$2$3"]
 ];
 
 
