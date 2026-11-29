@@ -15,8 +15,9 @@
   },
   "1L5WLBGxuSB2BlEoyubawRw10EloR4b5hdQyzvMb7a9E": {
     "nome": "Silver Sanctuary (Tilly H. Colson)",
-    "usd": 0.411653475,
-    "trechos": 39,
-    "modelo": "openai/gpt-6-luna"
+    "usd": 0.49770569000000003,
+    "trechos": 46,
+    "modelo": "openai/gpt-6-luna",
+    "concluido": "2026-11-29"
   }
 }
