@@ -32,5 +32,12 @@
     "usd": 0.8605955199999998,
     "trechos": 78,
     "modelo": "openai/gpt-6-luna"
+  },
+  "127lIU_SNGY74AnWfQfdTSg3pHn8GscsKVPD8Wk4kEJU": {
+    "nome": "Silver Shadows (Tilly H. Colson)",
+    "usd": 0.511107985,
+    "trechos": 49,
+    "modelo": "openai/gpt-6-luna",
+    "concluido": "2026-11-30"
   }
 }
