@@ -79,7 +79,13 @@ function totalDoLivro(item) {
 
 const esperar = ms => new Promise(r => setTimeout(r, ms));
 const hora = () => new Date().toLocaleTimeString("pt-BR", { timeZone: "America/Sao_Paulo" });
-const log = texto => console.log("[" + hora() + "]" + (ADM ? " [" + ADM + "]" : "") + " " + texto);
+// Último trecho gravado nesta execução e se houve pausa depois dele (para não perder a conclusão do livro).
+let ultimoGravado = null;
+let pausaDepois = false;
+const log = texto => {
+  if (/^LIVRO PAUSADO/.test(texto)) pausaDepois = true;
+  console.log("[" + hora() + "]" + (ADM ? " [" + ADM + "]" : "") + " " + texto);
+};
 
 function erro(tipo, mensagem) {
   return Object.assign(new Error(mensagem), { tipo });
@@ -495,7 +501,11 @@ async function traduzirTrecho(item) {
     throw erro("LONGO", "A resposta continuou cortada depois de 8 partes.");
   };
 
-  const conferir = blocos => ponte("conferir", { en: item.en, blocos, nomes: item.nomes });
+  // Na conferência, o inglês vai sem o possessivo dos nomes ("Hawk’s" → "Hawk"): o português escreve
+  // "de Hawk" e a conferência acusava "Hawk’s ausente" à toa. Só para conferir; a tradução usa o original.
+  const enConferencia = item.en.map(p => typeof p === "string" ? regras.semPossessivo(p)
+    : p && (p.texto || p.text) ? { ...p, ...(p.texto ? { texto: regras.semPossessivo(p.texto) } : { text: regras.semPossessivo(p.text) }) } : p);
+  const conferir = blocos => ponte("conferir", { en: enConferencia, blocos, nomes: item.nomes });
 
   // Troca só os parágrafos que voltaram; o resto fica como estava (a ordem dentro do mesmo § se mantém).
   const trocar = (atuais, corrigidos) => {
@@ -644,23 +654,44 @@ async function traduzirTrecho(item) {
       ? "\n\n=== PENDÊNCIAS DE ESTILO (3C) ===\nSó nestes parágrafos e só o problema apontado, sem perder nem acrescentar conteúdo (MOTIVO: estilo — …). " +
         "Em fala de personagem, gerúndio e \"estar + gerúndio\" ficam (\"O que você está fazendo?\" é o natural): só mexa na narração.\n" + c.textoEstilo
       : "";
-    const r = await chamarIA(config, item.instrucoes, regras.REFINO + alertas3B + estilo3C + "\n\n" + pares.join("\n\n") +
-      "\n\n=== LEMBRE ===\nVocê está REVISANDO, não traduzindo: a tradução já está pronta. Primeira linha CENA:; depois só os parágrafos com erro real ou com pendência de estilo listada, cada um seguido de MOTIVO:. Sem nada a corrigir: NENHUM.", sessao);
+    const pedidoRefino = regras.REFINO + alertas3B + estilo3C + "\n\n" + pares.join("\n\n") +
+      "\n\n=== LEMBRE ===\nVocê está REVISANDO, não traduzindo: a tradução já está pronta. Primeira linha CENA:; depois só os parágrafos com erro real ou com pendência de estilo listada, cada um seguido de MOTIVO:. Sem nada a corrigir: NENHUM.";
+    // Se a IA devolver o trecho inteiro sem MOTIVO (retraduziu em vez de revisar), pede a revisão de novo
+    // uma única vez, com o aviso no topo. Antes, a resposta era descartada e a revisão de fidelidade se perdia.
+    const avisoRetraducao = "=== ATENÇÃO ===\nNa tentativa anterior você devolveu o trecho inteiro, sem MOTIVO. " +
+      "NÃO retraduza. Devolva SOMENTE os parágrafos que precisam de correção, cada um seguido da linha MOTIVO:. " +
+      "Parágrafo sem MOTIVO é descartado.\n\n";
     const motivos = motivosRevisao;
-    let atual = null;
-    const texto = r.texto.split(/\r?\n/).filter(linha => {
-      const l = linha.trim();
-      if (/^CENA:/i.test(l)) return false;
-      const num = l.match(/^\[(\d+)\]/);
-      if (num) atual = Number(num[1]);
-      const m = l.match(/^MOTIVO:\s*(.+)$/i);
-      if (m) { if (atual) motivos.set(atual, m[1].trim()); return false; }
-      return true;
-    }).join("\n").replace(/^\[\d+\]\s*EN:.*$/gm, "").replace(/^(\[\d+\])\s*PT:\s*/gm, "$1 ");
-    const todos = regras.autocorrigir(lerResposta(texto, item.en));
-    const corrigidos = todos.filter(b => motivos.has(b.num));
-    const semMotivo = [...new Set(todos.filter(b => !motivos.has(b.num)).map(b => b.num))];
-    if (semMotivo.length) log("Refino: " + semMotivo.length + " parágrafo(s) reescrito(s) sem MOTIVO, descartado(s).");
+    let r, corrigidos = [];
+    for (let tentativa = 1; tentativa <= 2; tentativa++) {
+      motivos.clear();
+      r = await chamarIA(config, item.instrucoes, (tentativa > 1 ? avisoRetraducao : "") + pedidoRefino, sessao);
+      let atual = null;
+      const texto = r.texto.split(/\r?\n/).map(linha => {
+        // Aceita MOTIVO com negrito/itálico ("**MOTIVO:**"), marcador de lista e travessão no lugar dos dois-pontos.
+        const l = linha.trim().replace(/[*_]/g, "").replace(/^[-•]\s*/, "");
+        if (/^CENA\s*:/i.test(l)) return null;
+        const num = l.match(/^\[(\d+)\]/);
+        if (num) atual = Number(num[1]);
+        const m = l.match(/^MOTIVO\s*[:—–-]\s*(.+)$/i);
+        if (m) { if (atual) motivos.set(atual, m[1].trim()); return null; }
+        // MOTIVO na mesma linha do parágrafo: "[12] texto… MOTIVO: sentido — …"
+        const junto = num && linha.match(/^(.*?)\s*[(\[]?\**MOTIVO\**\s*[:—–-]\s*(.+?)[)\]]?\s*$/);
+        if (junto && junto[1].trim()) { motivos.set(atual, junto[2].replace(/[*_]/g, "").trim()); return junto[1]; }
+        return linha;
+      }).filter(l => l !== null)
+        .join("\n").replace(/^\[\d+\]\s*EN:.*$/gm, "").replace(/^(\[\d+\])\s*PT:\s*/gm, "$1 ");
+      const todos = regras.autocorrigir(lerResposta(texto, item.en));
+      corrigidos = todos.filter(b => motivos.has(b.num));
+      const semMotivo = [...new Set(todos.filter(b => !motivos.has(b.num)).map(b => b.num))];
+      const retraduziu = !corrigidos.length && n >= 10 && semMotivo.length >= n * 0.6;
+      if (retraduziu && tentativa === 1 && !r.cortado) {
+        log("Refino retraduziu o trecho em vez de revisar (" + semMotivo.length + " parágrafos sem MOTIVO). Pedindo a revisão de novo.");
+        continue;
+      }
+      if (semMotivo.length) log("Refino: " + semMotivo.length + " parágrafo(s) reescrito(s) sem MOTIVO, descartado(s).");
+      break;
+    }
 
     if (corrigidos.length && !r.cortado) {
       const nums = [...new Set(corrigidos.map(b => b.num))];
@@ -823,6 +854,15 @@ async function main() {
     }
 
     if (item.vazio) {
+      // O "LIVRO CONCLUÍDO" pode se perder quando a ponte cai bem na chamada que conclui o livro: na volta,
+      // a fila já está vazia. Se o último trecho gravado fechava um capítulo e não houve pausa depois, o livro terminou.
+      const fimDoCapitulo = ultimoGravado && String(ultimoGravado.rotulo || "").match(/§\d+–§(\d+) de (\d+)/);
+      if (fimDoCapitulo && fimDoCapitulo[1] === fimDoCapitulo[2] && !pausaDepois) {
+        const nome = String(ultimoGravado.rotulo).split(" · ")[0];
+        log("LIVRO CONCLUÍDO: " + nome + " (a confirmação se perdeu na ponte; a fila já está vazia).");
+        totalDoLivro({ originalId: ultimoGravado.originalId, concluido: nome });
+      }
+      ultimoGravado = null;
       motivoFim = "Fila vazia: nenhum livro NA FILA ou EM ANDAMENTO. Confiro de novo na próxima hora.";
       break;
     }
@@ -830,6 +870,7 @@ async function main() {
     if (item.concluido) {
       log("LIVRO CONCLUÍDO: " + item.concluido);
       totalDoLivro(item);
+      ultimoGravado = null;
       continue;
     }
 
@@ -896,6 +937,8 @@ async function main() {
         " · total do livro até agora: US$ " + livro.usd.toFixed(4));
 
       trechos++;
+      ultimoGravado = item;
+      pausaDepois = false;
       escolherProvedor(item.config.modelo);
 
     } catch (e) {
@@ -939,6 +982,8 @@ async function main() {
           const livro = somarCusto(item, gastoUS - custoAntes);
           log("Custo do trecho: US$ " + (gastoUS - custoAntes).toFixed(4) + " · total do livro até agora: US$ " + livro.usd.toFixed(4));
           trechos++;
+          ultimoGravado = item;
+          pausaDepois = false;
           continue;
         }
         const msg = "Gravação incerta em " + item.rotulo + ": " + e.message + " Confira o fim do Doc antes de retomar.";
