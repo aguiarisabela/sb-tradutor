@@ -39,5 +39,11 @@
     "trechos": 49,
     "modelo": "openai/gpt-6-luna",
     "concluido": "2026-11-30"
+  },
+  "1sEDrRRV0w0q1e4-f7AKL2caXKdcsWAyuriAbg5ZCvEs": {
+    "nome": "Silver Sunrise (Tilly H. Colson)",
+    "usd": 0.70512987,
+    "trechos": 62,
+    "modelo": "openai/gpt-6-luna"
   }
 }
