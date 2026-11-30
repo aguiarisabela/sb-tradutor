@@ -45,5 +45,11 @@
     "usd": 0.70512987,
     "trechos": 62,
     "modelo": "openai/gpt-6-luna"
+  },
+  "1jT3ZnReIupzvlETyJZ-l0YjVaJmgnXZeTXOJb90FLRg": {
+    "nome": "Distortion (Kyra Alessy)",
+    "usd": 0.322530375,
+    "trechos": 33,
+    "modelo": "openai/gpt-6-luna"
   }
 }
