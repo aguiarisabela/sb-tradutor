@@ -636,4 +636,15 @@ function conferirInstrucoes(instrucoes, pedido) {
 }
 
 
-module.exports = { falaPerdidaCerta, REFINO, instrucoesDoEstilo, dicasDoTrecho, autocorrigir, checarRegras, lembreteFinal, conferirInstrucoes, textoEN, ajustarTitulos };
+/**
+ * Tira o "’s" possessivo dos nomes próprios, só para a conferência: "Hawk’s" → "Hawk".
+ * Não mexe em contrações comuns no início de frase ("It’s", "That’s", "She’s", "Let’s"…).
+ */
+const CONTRACOES = new Set(["it", "that", "he", "she", "let", "what", "there", "here", "who", "where", "how", "when",
+  "why", "everything", "nothing", "something", "someone", "everyone", "anyone", "this", "today", "tonight", "one", "mine"]);
+function semPossessivo(texto) {
+  return String(texto || "").replace(/(?<!\p{L})(\p{Lu}[\p{L}-]*)[’'](s)(?!\p{L})/gu,
+    (todo, nome) => CONTRACOES.has(nome.toLowerCase()) ? todo : nome);
+}
+
+module.exports = { falaPerdidaCerta, semPossessivo, REFINO, instrucoesDoEstilo, dicasDoTrecho, autocorrigir, checarRegras, lembreteFinal, conferirInstrucoes, textoEN, ajustarTitulos };
