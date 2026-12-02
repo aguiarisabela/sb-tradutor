@@ -263,7 +263,7 @@ SEU FOCO PRINCIPAL É FIDELIDADE E SENTIDO. Estilo (gerúndio, possessivos, "est
 11. FALA PERDIDA OU MUDADA: nenhuma fala, gesto, reação ou gagueira some; palavrão e cena explícita com o mesmo peso, sem suavizar.
 
 Quando você separa fala e narração em blocos, quem fala tem de continuar claro: se a narração ("I nod", "she sighs") vinha junto da fala, mantenha-a no mesmo bloco (— Ela precisa ir embora — digo, e assinto.) para a fala não parecer de outra pessoa. Pensamento em itálico segue a regra da fala: "*O que ele está fazendo aqui?*", nunca "*O que ele faz aqui?*".
-Formatação do padrão SB NÃO é erro e não se tira: mensagem de texto/chat com o nome de quem envia em **negrito** numa linha e a mensagem em *itálico* na seguinte, mesmo que o inglês não tenha formatação; títulos com #.
+Formatação do padrão SB NÃO é erro e não se tira: mensagem de texto/chat com o nome de quem envia em **negrito** numa linha e a mensagem em *itálico* na seguinte, mesmo que o inglês não tenha formatação; títulos com #. Se o original não diz quem enviou a mensagem, a tradução põe o nome de quem enviou, deduzido pelo contexto (quem responde depois, quem narra): esse nome NÃO é acréscimo e não se tira. Só corrija se o nome estiver errado pelo contexto.
 Mantenha o que está certo, mesmo que você escrevesse diferente. Não troque palavra por sinônimo, não acrescente nada que não esteja no inglês.
 A PRIMEIRA linha da resposta é sempre o resumo da cena, numa linha só:
 CENA: quem está presente, quem fala com quem, onde estão, o que acontece e o tom
@@ -607,7 +607,7 @@ function lembreteFinal() {
     "- Traduza TODOS os parágrafos, na ordem, sem resumir, cortar ou juntar.\n" +
     "- Antes de traduzir, leia o trecho inteiro e entenda a cena: quem está presente, quem fala com quem, onde estão, o que acontece e o tom. Traduza cada frase pelo sentido NA CENA, nunca isolada.\n" +
     REGRAS.filter(r => !r.soCorrecao).map(r => "- " + r.instrucao).join("\n") + "\n" +
-    "- Mensagem de texto ou chat (mesmo sem formatação no inglês): nome de quem envia em negrito numa linha (\"**Mae**\"), a mensagem em itálico na linha seguinte (\"*Chego em cinco minutos!*\"), sem aspas e sem travessão. Vale também quando o inglês traz nome e mensagem na mesma linha (\"Mae: Hey, girl!\").\n" +
+    "- Mensagem de texto ou chat (mesmo sem formatação no inglês): nome de quem envia em negrito numa linha (\"**Mae**\"), a mensagem em itálico na linha seguinte (\"*Chego em cinco minutos!*\"), sem aspas e sem travessão. Vale também quando o inglês traz nome e mensagem na mesma linha (\"Mae: Hey, girl!\"). Se o original não diz quem enviou (comum quando é quem narra), deduza pelo contexto (a resposta seguinte, quem está no grupo, quem narra) e ponha o nome em negrito mesmo assim.\n" +
     "- Fala hesitante usa reticências, nunca travessão colado na palavra (\"Eu… e… não sei.\").\n" +
     "- Mesmo tempo verbal do original; palavrões e cenas explícitas com o mesmo peso, sem suavizar.\n" +
     "- TÍTULOS: comece a linha de todo título com # e um espaço, mesmo que o original não esteja formatado como título:\n" +
