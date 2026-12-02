@@ -792,7 +792,9 @@ async function traduzirTrecho(item) {
   // Só pausa quando a perda é certa. Na dúvida (1 fala a menos, tamanho normal), grava e avisa:
   // pausar o livro por alarme falso para a fila inteira.
   const falas = todasFalas.filter(v => regras.falaPerdidaCerta(textoPT(v.num), regras.textoEN(item.en, v.num)));
-  todasFalas.filter(v => !falas.includes(v)).forEach(v =>
+  // Parágrafos que a revisora precisa conferir: vão marcados com marca-texto no Doc da tradução.
+  const paraConferir = new Set();
+  todasFalas.filter(v => !falas.includes(v)).forEach(v => paraConferir.add(v.num) &&
     log("⚠️ CONFERIR À MÃO: §" + v.num + " pode ter perdido uma fala (ou eram só aspas de expressão). Gravado." + mostrar(v)));
   violacoes = violacoes.filter(v => !todasFalas.includes(v) || falas.includes(v));
   if (falas.length) {
@@ -803,14 +805,14 @@ async function traduzirTrecho(item) {
 
   // "Trecho cortado" é medido pelo tamanho e pode ser alarme falso (texto que encurta naturalmente).
   // Depois de duas traduções do zero, grava e avisa no log com o original ao lado, para conferir à mão.
-  criticas(violacoes).forEach(v => log("⚠️ CONFERIR À MÃO: §" + v.num + " ficou bem mais curto que o original mesmo traduzido do zero." + mostrar(v)));
+  criticas(violacoes).forEach(v => paraConferir.add(v.num) && log("⚠️ CONFERIR À MÃO: §" + v.num + " ficou bem mais curto que o original mesmo traduzido do zero." + mostrar(v)));
 
   // Títulos: o nível do original vale sempre; sem nível no original, vale o que a IA reconheceu.
   blocos = regras.ajustarTitulos(blocos, item.en);
 
   const pendentes = violacoes.map(v => "§" + v.num + " (" + v.regras.join(", ") + ")");
   const regrasPendentes = violacoes.map(v => ({ num: v.num, regras: v.regras }));
-  return { blocos, rodadas, glossario, pendentes, regrasPendentes };
+  return { blocos, rodadas, glossario, pendentes, regrasPendentes, conferir: [...paraConferir] };
 }
 
 
