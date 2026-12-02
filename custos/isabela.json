@@ -58,5 +58,12 @@
     "trechos": 49,
     "modelo": "openai/gpt-6-luna",
     "concluido": "2026-12-02"
+  },
+  "1f5prwrN5QyXoMUWdmsUW0fZi28TfAYq3OGIYvCDesvI": {
+    "nome": "Provocation (Kyra Alessy)",
+    "usd": 0.4604913250000001,
+    "trechos": 45,
+    "modelo": "openai/gpt-6-luna",
+    "concluido": "2026-12-02"
   }
 }
