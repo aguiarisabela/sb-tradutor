@@ -822,6 +822,7 @@ const temLetra = t => /[\p{L}\p{N}]/u.test(String(t || ""));
  * O Google Docs recusa texto vazio ("Cannot insert an empty text element") e, com isso,
  * o trecho inteiro não é gravado. Antes de gravar:
  * - tira marcas de negrito/itálico sem nada dentro ("****", "** **");
+ * - tira o itálico de bloco só com pontuação ("*?*" → "?"), que o Docs recusa;
  * - descarta bloco vazio, ou só com símbolos quando o original tem texto
  *   (separador de cena do original, como "* * *", passa intacto).
  */
@@ -829,6 +830,9 @@ function prepararParaGravar(blocos, en) {
   return blocos.filter(b => {
     let t = String(b.texto || "");
     if (temLetra(t)) t = t.replace(/\*{4,6}/g, "").replace(/(^|\s)\*{2,3}\s+\*{2,3}(?=\s|$)/g, "$1").replace(/\s{2,}/g, " ").trim();
+    // Só pontuação em itálico ("*?*", "*…*"): o Docs não aceita; vai sem as marcas ("?").
+    // Separador de cena ("***", "* * *") não muda.
+    else t = t.replace(/^(\*{1,3})([^*\s][^*]*)\1$/, "$2");
     b.texto = t;
 
     const separador = !temLetra(regras.textoEN(en, b.num)) && t.trim();
