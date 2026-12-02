@@ -54,8 +54,9 @@
   },
   "1MO6FhgWjHSrm-pvIEqKptrPwnYAMkemdsxe26PM_jUw": {
     "nome": "Degradation (Kyra Alessy)",
-    "usd": 0.4160853500000001,
-    "trechos": 37,
-    "modelo": "openai/gpt-6-luna"
+    "usd": 0.5534738700000001,
+    "trechos": 49,
+    "modelo": "openai/gpt-6-luna",
+    "concluido": "2026-12-02"
   }
 }
