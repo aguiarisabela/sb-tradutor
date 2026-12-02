@@ -51,5 +51,11 @@
     "usd": 0.460576595,
     "trechos": 46,
     "modelo": "openai/gpt-6-luna"
+  },
+  "1MO6FhgWjHSrm-pvIEqKptrPwnYAMkemdsxe26PM_jUw": {
+    "nome": "Degradation (Kyra Alessy)",
+    "usd": 0.4160853500000001,
+    "trechos": 37,
+    "modelo": "openai/gpt-6-luna"
   }
 }
