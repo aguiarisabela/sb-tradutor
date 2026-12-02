@@ -13,6 +13,7 @@
 
 const regras = require("./regras.js");
 const fs = require("fs");
+const crypto = require("crypto");
 
 const limpar = v => String(v || "").trim().replace(/^["']|["']$/g, "").replace(/^Bearer\s+/i, "");
 const PONTE_URL = limpar(process.env.PONTE_URL);
@@ -813,6 +814,40 @@ async function traduzirTrecho(item) {
 }
 
 
+/* ---------- Gravação no Doc ---------- */
+
+const temLetra = t => /[\p{L}\p{N}]/u.test(String(t || ""));
+
+/**
+ * O Google Docs recusa texto vazio ("Cannot insert an empty text element") e, com isso,
+ * o trecho inteiro não é gravado. Antes de gravar:
+ * - tira marcas de negrito/itálico sem nada dentro ("****", "** **");
+ * - descarta bloco vazio, ou só com símbolos quando o original tem texto
+ *   (separador de cena do original, como "* * *", passa intacto).
+ */
+function prepararParaGravar(blocos, en) {
+  return blocos.filter(b => {
+    let t = String(b.texto || "");
+    if (temLetra(t)) t = t.replace(/\*{4,6}/g, "").replace(/(^|\s)\*{2,3}\s+\*{2,3}(?=\s|$)/g, "$1").replace(/\s{2,}/g, " ").trim();
+    b.texto = t;
+
+    const separador = !temLetra(regras.textoEN(en, b.num)) && t.trim();
+    if (temLetra(t) || separador) return true;
+    log("Bloco vazio no §" + b.num + " (\"" + String(t).slice(0, 20) + "\") descartado antes de gravar.");
+    return false;
+  });
+}
+
+/** Erro do Google Docs causado pelo conteúdo: gravar de novo daria o mesmo erro. */
+const erroDeConteudo = msg => /empty text element|range should not be empty|invalid argument|index \d+ must be/i.test(msg);
+
+/** Para o log: blocos com marca de itálico/negrito sem par ou sem letras (suspeitos). */
+function suspeitos(blocos) {
+  return blocos.filter(b => (String(b.texto).match(/\*/g) || []).length % 2 || !temLetra(b.texto))
+    .map(b => "§" + b.num + ": " + String(b.texto).slice(0, 60)).join(" | ");
+}
+
+
 /* ---------- Motor ---------- */
 
 const ESPERA_ERRO_MS = 10 * 60 * 1000;
@@ -842,6 +877,8 @@ async function main() {
   let motivoFim = "";
   const refeitos = {};
   const vistos = {};
+  // Tradução já paga que não conseguiu ser gravada: na nova tentativa, só grava de novo (não chama a IA).
+  const prontos = {};
 
   while (restante() > 0) {
     let item;
@@ -911,10 +948,26 @@ async function main() {
     const saidaAntes = tokensSaida;
     log("Traduzindo: " + item.rotulo);
 
+    // Chave do trecho com o texto do original: se o trecho mudar de tamanho, não reaproveita.
+    const chaveTrecho = chavePos + ":" + crypto.createHash("md5").update(JSON.stringify(item.en)).digest("hex");
+    let gravando = false;
+    let custoAnterior = 0;
+
     try {
-      const r = await traduzirTrecho(item);
+      let r;
+      if (prontos[chaveTrecho]) {
+        ({ r, custo: custoAnterior } = prontos[chaveTrecho]);
+        log("Este trecho já foi traduzido nesta execução. Só gravando de novo (nada enviado à IA).");
+      } else {
+        r = await traduzirTrecho(item);
+        r.blocos = prepararParaGravar(r.blocos, item.en);
+        prontos[chaveTrecho] = { r, custo: gastoUS - custoAntes };
+      }
+
       const { pendentes, ...dados } = r;
+      gravando = true;
       const g = await ponte("gravar", { originalId: item.originalId, pos: item.pos, paragrafos: item.en.length, ...dados });
+      delete prontos[chaveTrecho];
 
       (g.linhas || []).forEach(l => log(l));
       if (g.pausado) log("LIVRO PAUSADO: " + g.pausado);
@@ -931,8 +984,9 @@ async function main() {
 
       log("Resposta da IA: " + (tokensSaida - saidaAntes) + " tokens.");
 
-      const livro = somarCusto(item, gastoUS - custoAntes);
-      log("Custo do trecho: US$ " + (gastoUS - custoAntes).toFixed(4) +
+      const custoTrecho = gastoUS - custoAntes + custoAnterior;
+      const livro = somarCusto(item, custoTrecho);
+      log("Custo do trecho: US$ " + custoTrecho.toFixed(4) +
         " · total desta execução: US$ " + gastoUS.toFixed(4) +
         " · total do livro até agora: US$ " + livro.usd.toFixed(4));
 
@@ -979,14 +1033,25 @@ async function main() {
         }
         if (avancou) {
           log("A resposta da gravação se perdeu no caminho, mas a fila avançou: o trecho foi gravado. Seguindo.");
-          const livro = somarCusto(item, gastoUS - custoAntes);
-          log("Custo do trecho: US$ " + (gastoUS - custoAntes).toFixed(4) + " · total do livro até agora: US$ " + livro.usd.toFixed(4));
+          const livro = somarCusto(item, gastoUS - custoAntes + custoAnterior);
+          log("Custo do trecho: US$ " + (gastoUS - custoAntes + custoAnterior).toFixed(4) + " · total do livro até agora: US$ " + livro.usd.toFixed(4));
           trechos++;
           ultimoGravado = item;
           pausaDepois = false;
           continue;
         }
         const msg = "Gravação incerta em " + item.rotulo + ": " + e.message + " Confira o fim do Doc antes de retomar.";
+        log("LIVRO PAUSADO: " + msg);
+        await ponte("pausar", { originalId: item.originalId, mensagem: msg }).catch(() => {});
+        continue;
+      }
+
+      // O Docs recusou o texto: gravar de novo daria o mesmo erro. Pausa já, sem gastar mais.
+      if (gravando && erroDeConteudo(e.message)) {
+        const r = prontos[chaveTrecho] && prontos[chaveTrecho].r;
+        const lista = r ? suspeitos(r.blocos) : "";
+        const msg = "O Google Docs recusou a gravação de " + item.rotulo + " (" + e.message + "). Nada foi gravado." +
+          (lista ? " Blocos suspeitos: " + lista : "");
         log("LIVRO PAUSADO: " + msg);
         await ponte("pausar", { originalId: item.originalId, mensagem: msg }).catch(() => {});
         continue;
@@ -1000,7 +1065,9 @@ async function main() {
       }
 
       // Qualquer outra falha (IA fora do ar, Google, rede): espera e repete o mesmo trecho.
-      await esperarETentar("ERRO: " + e.message + ". Nada foi gravado.");
+      // Se a tradução já estava pronta, a nova tentativa só grava (não paga a IA de novo).
+      await esperarETentar("ERRO: " + e.message + ". Nada foi gravado." +
+        (prontos[chaveTrecho] ? " A tradução fica guardada: na próxima tentativa, só gravo." : ""));
     }
   }
 
