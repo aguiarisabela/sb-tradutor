@@ -293,7 +293,11 @@ function dicasDoTrecho(en) {
  * Troque conforme a série que estiver na fila. Para não usar, deixe a lista vazia: [] */
 const TERMOS_FIXOS = [
   // Série Silver Springs (Tilly H. Colson): "Doc" é o Stone, homem. "the good doc" é a Sloane: "a boa doutora".
-  [/\bDoc\b/, /(?<!boa\s)(?<!\p{L})doutora(?!\p{L})/iu, "\"Doc\" é o Stone (homem): \"Doutor\", nunca \"Doutora\". Só a Sloane é \"a boa doutora\"."]
+  [/\bDoc\b/, /(?<!boa\s)(?<!\p{L})doutora(?!\p{L})/iu, "\"Doc\" é o Stone (homem): \"Doutor\", nunca \"Doutora\". Só a Sloane é \"a boa doutora\"."],
+  // Vale para todo livro: "ficar com alguém" no Brasil é romance casual e muda o sentido de "hang out".
+  [/\bhang(?:s|ing)?\s+out\b|\bhung\s+out\b/i,
+   /(?<!\p{L})fic\p{L}*\s+com\s+(?:você|vocês|ele|ela|eles|elas|mim|nós|a gente|o\s|a\s|os\s|as\s|\p{Lu})/u,
+   "\"hang out (with)\" é passar tempo junto: \"sair com\", \"andar com\", \"passar tempo com\". Nunca \"ficar com\" alguém (no Brasil é romance casual): \"I'm too old to be hanging out with you\" → \"Sou velho demais para ficar andando com você\"."]
 ];
 
 
@@ -354,7 +358,7 @@ const REGRAS = [
   // ("— Obrigada, Gunner. Ela saiu correndo…") ou fala colada na narração ("Ele rosnou. — Case comigo.").
   { nome: "narração colada na fala", dialogo: true, soCorrecao: true,
     teste: (pt, en) => temFala(en) && /—/.test(pt) && trechosPT(pt) < trechosEN(en),
-    instrucao: "Toda troca entre fala e narração leva travessão: \"— Obrigada, Gunner. — Ela saiu correndo do banheiro.\" / \"— Fiquei furiosa — a voz dela falhou. — Quando voltou…\". Narração antes de uma fala fica numa linha e a fala começa outra linha com travessão." },
+    instrucao: "Toda troca entre fala e narração leva travessão, também depois de reticências: \"— Obrigada, Gunner. — Ela saiu correndo do banheiro.\" / \"— Fiquei furiosa — a voz dela falhou. — Quando voltou…\" / \"— Na verdade, estou muito… — acrescentei. — Estou muito apaixonada por você.\" (nunca \"estou muito... acrescentei.\"). Narração antes de uma fala fica numa linha e a fala começa outra linha com travessão." },
 
   // Palavrão do original que sumiu: "you look like shit" → "você está horrível",
   // "Fuck that" → "Que se dane", "beat the shit out of" → "espancava".
@@ -380,7 +384,12 @@ const REGRAS = [
   // travessão só, sem perder nada, não conta).
   { nome: "fala perdida", dialogo: true, soCorrecao: true, critica: true,
     teste: (pt, en) => falasEN(en) > falasPT(pt) && contarPalavras(pt) < contarPalavras(en),
-    instrucao: "Uma fala do original sumiu da tradução. Traduza o parágrafo inteiro de novo, frase por frase, com TODAS as falas do inglês, cada uma com travessão, no mesmo lugar em que aparecem." },
+    instrucao: (pt, en) => falasEN(en) - falasPT(pt) === 1 && trechosPT(pt) < trechosEN(en)
+      // Uma fala a menos e uma troca fala/narração a menos: quase sempre não sumiu nada,
+      // faltou o travessão entre a fala e o verbo de fala ("estou muito... acrescentei. — Estou…").
+      ? "Provavelmente nenhuma frase sumiu: faltou o travessão entre uma fala e a narração (verbo de fala), e a narração ficou colada na fala. " +
+        "Confira cada troca entre fala e narração do inglês e ponha \" — \" em todas, também depois de reticências: \"— Na verdade, estou muito… — acrescentei. — Estou muito apaixonada por você.\" Não acrescente nem tire texto."
+      : "Uma fala do original sumiu da tradução. Traduza o parágrafo inteiro de novo, frase por frase, com TODAS as falas do inglês, cada uma com travessão, no mesmo lugar em que aparecem." },
 
   // Parágrafo bem mais curto que o original: frase, gesto ou reação cortados
   // ("Her eyes snapped up from the plate." sumiu antes da fala).
@@ -397,7 +406,7 @@ const REGRAS = [
   // (aspas de ênfase, título ou placa não contam).
   { nome: "fala sem travessão", dialogo: true, teste: (pt, en) => temFala(en) && !/—/.test(pt),
     instrucao: "O original tem fala entre aspas: em português, fala vai com travessão no início da linha, nunca aspas nem discurso indireto (\"— Oi — ela diz.\"). Se o mesmo parágrafo tiver narração e fala, separe em blocos com o mesmo número: [7] Ela desligou. / [7] — Droga. " +
-      "Mas a fala de UM personagem nunca se divide em dois travessões seguidos (parece que outra pessoa respondeu): continue no mesmo bloco depois da narração (\"— Wilder? — ela pergunta, sonolenta. — Você está bem?\")." }
+      "Mas a fala de UM personagem nunca se divide em dois travessões seguidos (parece que outra pessoa respondeu): continue no mesmo bloco depois da narração (\"— Wilder? — ela pergunta, sonolenta. — Você está bem?\"). O verbo de fala depois de reticências também fica entre travessões: \"— Na verdade, estou muito… — acrescentei. — Estou muito apaixonada por você.\"" }
 ];
 
 
@@ -608,7 +617,7 @@ function lembreteFinal() {
     "- Antes de traduzir, leia o trecho inteiro e entenda a cena: quem está presente, quem fala com quem, onde estão, o que acontece e o tom. Traduza cada frase pelo sentido NA CENA, nunca isolada.\n" +
     REGRAS.filter(r => !r.soCorrecao).map(r => "- " + r.instrucao).join("\n") + "\n" +
     "- Mensagem de texto ou chat (mesmo sem formatação no inglês): nome de quem envia em negrito numa linha (\"**Mae**\"), a mensagem em itálico na linha seguinte (\"*Chego em cinco minutos!*\"), sem aspas e sem travessão. Vale também quando o inglês traz nome e mensagem na mesma linha (\"Mae: Hey, girl!\"). Se o original não diz quem enviou (comum quando é quem narra), deduza pelo contexto (a resposta seguinte, quem está no grupo, quem narra) e ponha o nome em negrito mesmo assim.\n" +
-    "- Fala hesitante usa reticências, nunca travessão colado na palavra (\"Eu… e… não sei.\").\n" +
+    "- Fala hesitante usa reticências, nunca travessão colado na palavra (\"Eu… e… não sei.\"). Isso não tira o travessão da narração: fala que termina em reticências e vem seguida do verbo de fala leva \" — \" normalmente (\"— Na verdade, estou muito… — acrescentei. — Estou muito apaixonada por você.\").\n" +
     "- Mesmo tempo verbal do original; palavrões e cenas explícitas com o mesmo peso, sem suavizar.\n" +
     "- TÍTULOS: comece a linha de todo título com # e um espaço, mesmo que o original não esteja formatado como título:\n" +
     "  # = parte, capítulo, prólogo, epílogo (\"[1] # Capítulo 1\");\n" +
