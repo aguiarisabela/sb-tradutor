@@ -5,5 +5,11 @@
     "trechos": 10,
     "modelo": "openai/gpt-6-luna",
     "concluido": "2026-12-06"
+  },
+  "1895LOimMb9vJYFhuBfNlGpFl8r7q57bZvwHR9LCOxyc": {
+    "nome": "Thorn (Chloe Walsh)",
+    "usd": 0.47425222500000025,
+    "trechos": 37,
+    "modelo": "openai/gpt-6-luna"
   }
 }
