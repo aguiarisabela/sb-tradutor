@@ -8,8 +8,9 @@
   },
   "1FML4MbTKNrrPP-nN59ghfmx9A1j0uFHYZ0aBqukEFRQ": {
     "nome": "Unbridled (Ariel Hendrix)",
-    "usd": 0.253530825,
-    "trechos": 22,
-    "modelo": "openai/gpt-6-luna"
+    "usd": 0.5362985549999999,
+    "trechos": 45,
+    "modelo": "openai/gpt-6-luna",
+    "concluido": "2026-12-07"
   }
 }
