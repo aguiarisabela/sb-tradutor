@@ -5,5 +5,11 @@
     "trechos": 49,
     "modelo": "openai/gpt-6-luna",
     "concluido": "2026-12-07"
+  },
+  "1FML4MbTKNrrPP-nN59ghfmx9A1j0uFHYZ0aBqukEFRQ": {
+    "nome": "Unbridled (Ariel Hendrix)",
+    "usd": 0.22064810000000004,
+    "trechos": 20,
+    "modelo": "openai/gpt-6-luna"
   }
 }
