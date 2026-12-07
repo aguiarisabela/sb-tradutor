@@ -4,5 +4,11 @@
     "usd": 0.6771469249999995,
     "trechos": 61,
     "modelo": "openai/gpt-6-luna"
+  },
+  "1l9GMha9P0IZQMZyHqARdt57RfkzWQ7rLwac0bDgssYE": {
+    "nome": "Not a Thing  (Susan Henshaw)",
+    "usd": 0.02195435,
+    "trechos": 2,
+    "modelo": "openai/gpt-6-luna"
   }
 }
