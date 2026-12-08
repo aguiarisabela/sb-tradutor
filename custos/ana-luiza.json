@@ -12,5 +12,12 @@
     "trechos": 45,
     "modelo": "openai/gpt-6-luna",
     "concluido": "2026-12-07"
+  },
+  "1bGFz3dBFVB37eRKmHOpeUHZyg41HGyjq4fH5I07iXHs": {
+    "nome": "Unbound (Ariel Hendrix)",
+    "usd": 0.15724446499999994,
+    "trechos": 19,
+    "modelo": "openai/gpt-6-luna",
+    "concluido": "2026-12-08"
   }
 }
