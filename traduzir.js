@@ -403,7 +403,7 @@ function lerResposta(texto, en) {
 
   String(texto || "").replace(/^```.*$/gm, "").split(/\r?\n/).forEach(linha => {
     const l = linha.trim();
-    if (!l || /^\[G\]/i.test(l)) return;
+    if (!l || /^\[[GF]\]/i.test(l)) return; // glossário e formato são lidos à parte
 
     const m = l.match(/^\[(\d+)\]\s*(.*)$/);
     if (m) {
@@ -436,6 +436,27 @@ function lerGlossario(texto) {
 }
 
 
+/**
+ * Linhas "[F] 12-15 | CARTA" e "[F] 22 | MSG | narrador": o que cada parágrafo do original é.
+ * Junta em formato[num] = { tipo, narrador }; vale a primeira marcação de cada parágrafo
+ * (a da tradução inteira, que viu a cena toda). A formatação é aplicada pela ponte.
+ */
+function lerFormato(texto, formato) {
+  String(texto || "").split(/\r?\n/).forEach(linha => {
+    const m = linha.trim().match(/^\[F\]\s*(\d+)(?:\s*-\s*(\d+))?\s*\|\s*([A-Za-zÇç]+)\s*(?:\|\s*(.+))?$/i);
+    if (!m) return;
+    const tipo = m[3].toUpperCase().replace("Ç", "C");
+    if (!["CARTA", "CABECALHO", "MSG"].includes(tipo)) return;
+
+    const de = Number(m[1]);
+    const ate = Math.min(Number(m[2] || m[1]), de + 200);
+    const narrador = tipo === "MSG" && m[4] ? /narrador/i.test(m[4]) : null;
+    for (let k = de; k <= ate; k++) if (!formato[k]) formato[k] = { tipo, narrador };
+  });
+  return formato;
+}
+
+
 /* ---------- Ciclo de um trecho (mesmas regras da skill) ---------- */
 
 function melhorOuIgual(nova, atual) {
@@ -448,6 +469,7 @@ function melhorOuIgual(nova, atual) {
 async function traduzirTrecho(item) {
   const sessao = "sb-" + item.originalId;
   const glossario = [];
+  const formato = {};
 
   // Expressões do original que costumam virar calco: a orientação vai junto, só quando aparecem.
   const dicas = regras.dicasDoTrecho(item.en);
@@ -469,6 +491,7 @@ async function traduzirTrecho(item) {
 
       const r = await chamarIA(item.config, item.instrucoes, msg + regras.lembreteFinal(), sessao);
       glossario.push(...lerGlossario(r.texto));
+      lerFormato(r.texto, formato);
 
       let novos = lerResposta(r.texto, item.en).filter(b => b.num >= inicio && b.num <= fim);
 
@@ -545,6 +568,7 @@ async function traduzirTrecho(item) {
       ", completos, no formato [número] texto. Não repita os demais.", sessao);
 
     glossario.push(...lerGlossario(r.texto));
+    lerFormato(r.texto, formato);
     return trocar(atuais, lerResposta(r.texto, item.en).filter(b => quer.has(b.num)));
   };
 
@@ -812,7 +836,7 @@ async function traduzirTrecho(item) {
 
   const pendentes = violacoes.map(v => "§" + v.num + " (" + v.regras.join(", ") + ")");
   const regrasPendentes = violacoes.map(v => ({ num: v.num, regras: v.regras }));
-  return { blocos, rodadas, glossario, pendentes, regrasPendentes, conferir: [...paraConferir] };
+  return { blocos, rodadas, glossario, formato, pendentes, regrasPendentes, conferir: [...paraConferir] };
 }
 
 
