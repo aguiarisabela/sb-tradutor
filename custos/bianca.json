@@ -11,5 +11,11 @@
     "usd": 0.47425222500000025,
     "trechos": 37,
     "modelo": "openai/gpt-6-luna"
+  },
+  "1oJC9CqHi9FMqjfWoRJwSmocSfWIHpOGDUWQnqdv7daw": {
+    "nome": "Tame (Chloe Walsh)",
+    "usd": 0.20560829499999997,
+    "trechos": 19,
+    "modelo": "openai/gpt-6-luna"
   }
 }
