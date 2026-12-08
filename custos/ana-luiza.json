@@ -19,5 +19,11 @@
     "trechos": 19,
     "modelo": "openai/gpt-6-luna",
     "concluido": "2026-12-08"
+  },
+  "14j_sCHH0oyNr2nBnrHBwT6uKD2kulDb_epsb9GUtKFY": {
+    "nome": "All To Pieces (Susan Henshaw)",
+    "usd": 0.06653300000000001,
+    "trechos": 6,
+    "modelo": "openai/gpt-6-luna"
   }
 }
