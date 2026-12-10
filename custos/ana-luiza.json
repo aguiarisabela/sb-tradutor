@@ -40,5 +40,11 @@
     "trechos": 46,
     "modelo": "openai/gpt-6-luna",
     "concluido": "2026-12-10"
+  },
+  "1OL4Lor4Jfudq02fg8HlKfGm--qujKdAdj3Z6CdXzzNE": {
+    "nome": "Crazy for Cuddles (Maggie Evans)",
+    "usd": 0.6088265499999997,
+    "trechos": 55,
+    "modelo": "openai/gpt-6-luna"
   }
 }
