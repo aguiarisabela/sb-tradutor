@@ -5,5 +5,12 @@
     "trechos": 46,
     "modelo": "openai/gpt-6-luna",
     "concluido": "2026-12-07"
+  },
+  "1NNugNZLTEtwFh2Cf5L9HcoujcElezqDb7loS6ZFG9Kk": {
+    "nome": "Mountain Reckoning (Janice Whiteaker)",
+    "usd": 0.5128953000000002,
+    "trechos": 46,
+    "modelo": "openai/gpt-6-luna",
+    "concluido": "2026-12-10"
   }
 }
