@@ -18,5 +18,11 @@
     "trechos": 47,
     "modelo": "openai/gpt-6-luna",
     "concluido": "2026-12-08"
+  },
+  "1Ue_sj2zkectcLdgxJuAMKsF4_VmP1Vqo3cNNj42vPWY": {
+    "nome": "Tame (Chloe Walsh)",
+    "usd": 0.5478188250000001,
+    "trechos": 52,
+    "modelo": "openai/gpt-6-luna"
   }
 }
