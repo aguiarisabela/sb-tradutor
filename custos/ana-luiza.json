@@ -26,5 +26,12 @@
     "trechos": 50,
     "modelo": "openai/gpt-6-luna",
     "concluido": "2026-12-09"
+  },
+  "1Uuuw9Wxegbguwc4KU3d1vyUV6_aadyO_NmMo2l4A_rc": {
+    "nome": "Here’s the Thing (Susan Henshaw)",
+    "usd": 0.5498919599999996,
+    "trechos": 47,
+    "modelo": "openai/gpt-6-luna",
+    "concluido": "2026-12-10"
   }
 }
