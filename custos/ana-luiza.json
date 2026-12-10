@@ -33,5 +33,12 @@
     "trechos": 47,
     "modelo": "openai/gpt-6-luna",
     "concluido": "2026-12-10"
+  },
+  "1Ey2-c2VI3CwXbpD73U_77NsT-l0bszjSH1GvMNG3naw": {
+    "nome": "It Was Nothing (Susan Henshaw)",
+    "usd": 0.5472719399999997,
+    "trechos": 46,
+    "modelo": "openai/gpt-6-luna",
+    "concluido": "2026-12-10"
   }
 }
