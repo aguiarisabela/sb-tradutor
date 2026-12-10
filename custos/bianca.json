@@ -24,5 +24,11 @@
     "usd": 0.5478188250000001,
     "trechos": 52,
     "modelo": "openai/gpt-6-luna"
+  },
+  "1RSH5aaJP4h7eKgAoNDxWoq-qbLju4ODCttU7hSRUaz8": {
+    "nome": "Inevitable (Chloe Walsh)",
+    "usd": 0.10893489999999997,
+    "trechos": 11,
+    "modelo": "openai/gpt-6-luna"
   }
 }
