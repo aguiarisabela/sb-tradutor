@@ -12,5 +12,11 @@
     "trechos": 46,
     "modelo": "openai/gpt-6-luna",
     "concluido": "2026-12-10"
+  },
+  "1yvP05JJH57VdVWp9IYTyJ-UdZv3kACcuIHMrZQdsgAE": {
+    "nome": "Mountain Homecoming (Janice Whiteaker)",
+    "usd": 0.11143863000000002,
+    "trechos": 10,
+    "modelo": "openai/gpt-6-luna"
   }
 }
