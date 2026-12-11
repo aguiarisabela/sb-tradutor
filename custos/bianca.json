@@ -27,8 +27,9 @@
   },
   "1RSH5aaJP4h7eKgAoNDxWoq-qbLju4ODCttU7hSRUaz8": {
     "nome": "Inevitable (Chloe Walsh)",
-    "usd": 0.46551481999999983,
-    "trechos": 46,
-    "modelo": "openai/gpt-6-luna"
+    "usd": 0.7639575449999996,
+    "trechos": 76,
+    "modelo": "openai/gpt-6-luna",
+    "concluido": "2026-12-11"
   }
 }
