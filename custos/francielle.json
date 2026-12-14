@@ -19,5 +19,12 @@
     "trechos": 46,
     "modelo": "openai/gpt-6-luna",
     "concluido": "2026-12-11"
+  },
+  "1l3pOjJXXoVgIF5-gUeH_XPkZ2CBZg4aL39FCZPN6pxc": {
+    "nome": "Chase Me If You Can (Heather Frances)",
+    "usd": 0.5003485249999999,
+    "trechos": 54,
+    "modelo": "openai/gpt-6-luna",
+    "concluido": "2026-12-14"
   }
 }
