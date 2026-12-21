@@ -26,5 +26,12 @@
     "trechos": 54,
     "modelo": "openai/gpt-6-luna",
     "concluido": "2026-12-14"
+  },
+  "1G2tyC1lsgddMFQS1xTtAIprstnGDcznuT6X7i9WbCtg": {
+    "nome": "Retribution (Kyra Alessy)",
+    "usd": 0.46438802500000015,
+    "trechos": 49,
+    "modelo": "openai/gpt-6-luna",
+    "concluido": "2026-12-21"
   }
 }
