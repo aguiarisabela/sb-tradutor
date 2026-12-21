@@ -33,5 +33,12 @@
     "trechos": 49,
     "modelo": "openai/gpt-6-luna",
     "concluido": "2026-12-21"
+  },
+  "1tOBr1AZcxni48z-YHaIBe6XUXQQauRFlK0_6wiSHEIQ": {
+    "nome": "Liberation (Kyra Alessy)",
+    "usd": 0.484876015,
+    "trechos": 47,
+    "modelo": "openai/gpt-6-luna",
+    "concluido": "2026-12-21"
   }
 }
