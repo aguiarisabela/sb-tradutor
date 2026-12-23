@@ -22,6 +22,9 @@ const OPENROUTER_API_KEY = limpar(process.env.OPENROUTER_API_KEY);
 const ADM = String(process.env.ADM || "").trim();
 const IA_URL = process.env.IA_URL || "https://openrouter.ai/api/v1/chat/completions";
 const LIMITE_MS = Number(process.env.LIMITE_MINUTOS || 340) * 60 * 1000;
+// Teste de outro modelo só nesta execução ("Run workflow" → modelo e trechos). Vazio = o modelo do Config.
+const MODELO_TESTE = String(process.env.MODELO || "").trim();
+const MAX_TRECHOS = Number(process.env.MAX_TRECHOS) || 0;
 const INICIO = Date.now();
 
 let gastoUS = 0;
@@ -147,6 +150,9 @@ async function ponte(acao, dados = {}) {
 /* ---------- IA (OpenRouter) ---------- */
 
 /** O modelo do CONFIG é DeepSeek? (só ele usa a escolha Baidu/DeepInfra) */
+/** Modelo da Anthropic (Claude)? O cache do Claude precisa de marcação; no GPT é automático. */
+const ehClaude = modelo => /anthropic\/|claude/i.test(String(modelo || ""));
+
 function ehDeepSeek(modelo) {
   return /deepseek/i.test(String(modelo || ""));
 }
@@ -196,7 +202,10 @@ async function chamarIA(config, instrucoes, mensagem, sessao) {
         body: JSON.stringify({
           model: config.modelo,
           messages: [
-            { role: "system", content: instrucoes },
+            // Claude: marca a skill + exemplos para o cache (sem isso, seriam cobrados inteiros em toda chamada).
+            { role: "system", content: ehClaude(config.modelo)
+              ? [{ type: "text", text: instrucoes, cache_control: { type: "ephemeral" } }]
+              : instrucoes },
             { role: "user", content: mensagem }
           ],
           max_tokens: Number(config.maxTokens) || 32000,
@@ -910,11 +919,18 @@ async function main() {
   // Tradução já paga que não conseguiu ser gravada: na nova tentativa, só grava de novo (não chama a IA).
   const prontos = {};
 
+  if (MODELO_TESTE) log("TESTE: modelo " + MODELO_TESTE + " nesta execução" + (MAX_TRECHOS ? ", até " + MAX_TRECHOS + " trecho(s)." : "."));
+
   while (restante() > 0) {
+    if (MAX_TRECHOS && trechos >= MAX_TRECHOS) {
+      log("Teste concluído: " + trechos + " trecho(s). A próxima execução normal continua com o modelo do Config.");
+      break;
+    }
     let item;
 
     try {
       item = await ponte("proximo");
+      if (MODELO_TESTE && item.config) item.config.modelo = MODELO_TESTE;
     } catch (e) {
       await esperarETentar("ERRO ao buscar o próximo trecho: " + e.message + ".");
       continue;
