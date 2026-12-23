@@ -43,8 +43,8 @@
   },
   "1aZLrN8zRQUq2e_WW9ctlaBlM0-lAuonS-lWghQTSVtA": {
     "nome": "Original: https://docs.google.com/document/d/1aZLrN8zRQUq2e_WW9ctlaBlM0-lAuonS-lWghQTSVtA/edit?usp=sharing",
-    "usd": 0.057595875,
-    "trechos": 3,
-    "modelo": "anthropic/claude-haiku-5.5"
+    "usd": 0.073049775,
+    "trechos": 4,
+    "modelo": "openai/gpt-6-luna"
   }
 }
