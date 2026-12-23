@@ -614,6 +614,7 @@ function lembreteFinal() {
   return "\n\n=== ANTES DE RESPONDER, CONFIRA (regras SB, sem exceção) ===\n" +
     "- Siga a skill inteira e o Doc de exemplos SB do começo ao fim do trecho, não só no início.\n" +
     "- Traduza TODOS os parágrafos, na ordem, sem resumir, cortar ou juntar.\n" +
+    "- Responda só com os parágrafos [número] texto. Nada de observações, notas ou comentários fora deles: dúvida para a revisora vai numa linha [G] CONFERIR.\n" +
     "- Antes de traduzir, leia o trecho inteiro e entenda a cena: quem está presente, quem fala com quem, onde estão, o que acontece e o tom. Traduza cada frase pelo sentido NA CENA, nunca isolada.\n" +
     REGRAS.filter(r => !r.soCorrecao).map(r => "- " + r.instrucao).join("\n") + "\n" +
     "- Mensagem de texto ou chat (mesmo sem formatação no inglês): nome de quem envia em negrito numa linha (\"**Mae**\"), a mensagem em itálico na linha seguinte (\"*Chego em cinco minutos!*\"), sem aspas e sem travessão. Vale também quando o inglês traz nome e mensagem na mesma linha (\"Mae: Hey, girl!\"). Se o original não diz quem enviou (comum quando é quem narra), deduza pelo contexto (a resposta seguinte, quem está no grupo, quem narra) e ponha o nome em negrito mesmo assim.\n" +
