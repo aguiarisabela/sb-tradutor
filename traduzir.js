@@ -407,14 +407,40 @@ function semDuplicados(blocos, en) {
 }
 
 
+/**
+ * Comentário da IA não é texto do livro e NUNCA vai para o Doc: "Observações:", "parágrafo inteiro corrigido",
+ * "Parágrafo 12: o original…", "Nota:", "MOTIVO:". Vai para o glossário, na seção de pontos para conferir.
+ */
+const NOTA_DA_IA = /^[\s*_>•—–-]*(observa[çc](ão|ões)|notas?\s*(da\s+\S+\s*)?[:(]|obs\.?\s*:|coment[áa]rios?\s*:|par[áa]grafo\s+(\d+|inteiro)|§\s*\d+\s*[:(]|motivo\s*:)/i;
+const notasDaIA = []; // do trecho atual; viram itens [G] CONFERIR no fim de traduzirTrecho
+
+function guardarNota(num, texto) {
+  const t = String(texto).replace(/[*_]/g, "").replace(/^[\s>•—–-]+/, "").trim();
+  if (t.length < 12 || /^observa[çc](ão|ões)\s*:?$/i.test(t)) return;
+  if (!notasDaIA.some(n => n.texto === t)) notasDaIA.push({ num, texto: t.slice(0, 300) });
+  log("Comentário da IA fora do texto, não gravado no Doc (vai para o glossário): \"" + t.slice(0, 80) + "\"");
+}
+
 function lerResposta(texto, en) {
   const blocos = [];
+  let emNotas = false; // depois de "Observações:", tudo sem número é comentário
 
   String(texto || "").replace(/^```.*$/gm, "").split(/\r?\n/).forEach(linha => {
     const l = linha.trim();
     if (!l || /^\[[GF]\]/i.test(l)) return; // glossário e formato são lidos à parte
 
     const m = l.match(/^\[(\d+)\]\s*(.*)$/);
+    const ultimo = blocos.length ? blocos[blocos.length - 1].num : null;
+
+    // Bloco numerado só é comentário se não for fala (fala começa com travessão).
+    if (m && !/^[*_]*—/.test(m[2]) && NOTA_DA_IA.test(m[2])) { guardarNota(Number(m[1]), m[2]); return; }
+    if (m) emNotas = false;
+    else if (emNotas || NOTA_DA_IA.test(l)) {
+      emNotas = emNotas || /^[\s*_—–-]*(observa[çc](ão|ões)|notas?)\b[^.!?]*:?\s*\**\s*$/i.test(l);
+      guardarNota(ultimo, l);
+      return;
+    }
+
     if (m) {
       if (m[2].trim()) partesDaLinha(m[2].trim()).forEach(p => blocos.push({ num: Number(m[1]), ...separarTitulo(p) }));
     } else if (blocos.length) {
@@ -479,6 +505,7 @@ async function traduzirTrecho(item) {
   const sessao = "sb-" + item.originalId;
   const glossario = [];
   const formato = {};
+  notasDaIA.length = 0;
 
   // Expressões do original que costumam virar calco: a orientação vai junto, só quando aparecem.
   const dicas = regras.dicasDoTrecho(item.en);
@@ -845,6 +872,9 @@ async function traduzirTrecho(item) {
 
   const pendentes = violacoes.map(v => "§" + v.num + " (" + v.regras.join(", ") + ")");
   const regrasPendentes = violacoes.map(v => ({ num: v.num, regras: v.regras }));
+  // Comentários que a IA escreveu fora do texto: entram no glossário (pontos para a revisora conferir).
+  notasDaIA.forEach(n => glossario.push({ secao: "CONFERIR", termo: n.texto, decisao: "comentário da IA na revisão; não entrou no texto", num: n.num || 0, obs: "" }));
+
   return { blocos, rodadas, glossario, formato, pendentes, regrasPendentes, conferir: [...paraConferir] };
 }
 
