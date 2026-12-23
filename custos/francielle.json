@@ -43,8 +43,9 @@
   },
   "1aZLrN8zRQUq2e_WW9ctlaBlM0-lAuonS-lWghQTSVtA": {
     "nome": "Original: https://docs.google.com/document/d/1aZLrN8zRQUq2e_WW9ctlaBlM0-lAuonS-lWghQTSVtA/edit?usp=sharing",
-    "usd": 0.0826851,
-    "trechos": 5,
-    "modelo": "openai/gpt-6-luna"
+    "usd": 0.8098850999999996,
+    "trechos": 68,
+    "modelo": "openai/gpt-6-luna",
+    "concluido": "2026-12-23"
   }
 }
