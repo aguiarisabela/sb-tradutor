@@ -12,6 +12,16 @@ on:
         required: false
         default: todas
         options: [todas, Ana Luiza, Bianca, Francielle, Isabela, Thaís]
+      modelo:
+        description: "Teste: outro modelo só nesta execução (ex.: anthropic/claude-haiku-5.5). Vazio = o do Config"
+        type: string
+        required: false
+        default: ""
+      trechos:
+        description: "Teste: parar depois de quantos trechos (vazio = sem limite)"
+        type: string
+        required: false
+        default: ""
 
 permissions:
   contents: write
@@ -66,6 +76,8 @@ jobs:
           FRANCIELLE: ${{ secrets.FRANCIELLE }}
           THAIS: ${{ secrets.THAIS }}
           ADM: ${{ inputs.adm }}
+          MODELO: ${{ inputs.modelo }}
+          MAX_TRECHOS: ${{ inputs.trechos }}
 
       # Registra a execução no repositório. Sem atividade por 60 dias,
       # o GitHub desliga o agendamento de repositórios públicos.
